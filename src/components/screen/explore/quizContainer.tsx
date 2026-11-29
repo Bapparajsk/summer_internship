@@ -6,6 +6,7 @@ import {
     Dialog,
     PressableFeedback,
     Separator,
+    Tabs,
     cn,
 } from "heroui-native";
 
@@ -28,31 +29,16 @@ const options: SelectOption[] = [
         },
     },
     {
-        id: "continue",
-        label: "Continue",
-        iconName: "play-circle-outline",
-        classNames: {
-            container: className,
-        },
-    },
-    {
-        id: "join",
-        label: "Join",
-        iconName: "sensors",
-        classNames: {
-            container: className,
-        },
-    },
-    {
         id: "tags",
         label: "Tags",
         iconName: "hash",
+        iconSize: 10,
         classNames: {
             container: cn(
                 className,
-                "bg-primary-soft px-3 py-1.5"
+                "bg-primary-soft px-2 py-1"
             ),
-            label: "text-primary",
+            label: "text-primary text-[9px]",
             startIconColor: "#22D3EE",
         },
     },
@@ -161,7 +147,8 @@ const QuizFilterDialog = ({
 };
 
 export const QuizContainer = () => {
-    const [activeItemIds, setActiveItemIds] =  useState<SelectOption["id"][]>([]);
+    const [activeItemIds, setActiveItemIds] = useState<SelectOption["id"][]>([]);
+    const [activeTab, setActiveTab] = useState('normal');
 
     /**
      * Applied filters.
@@ -236,6 +223,29 @@ export const QuizContainer = () => {
 
     return (
         <View className="gap-2">
+            {/* tabs bar */}
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <Tabs.List className="bg-white/4 border border-border w-40">
+                    <Tabs.ScrollView>
+                        <Tabs.Indicator />
+                        <Tabs.Trigger value="normal" className="w-1/2">
+                            <Tabs.Label>
+                                <Text className="font-poppins-medium text-xs">
+                                    Normal
+                                </Text>
+                            </Tabs.Label>
+                        </Tabs.Trigger>
+                        <Tabs.Trigger value="room" className="w-1/2">
+                            <Tabs.Label>
+                                <Text className="font-poppins-medium text-xs">
+                                    Room
+                                </Text>
+                            </Tabs.Label>
+                        </Tabs.Trigger>
+                    </Tabs.ScrollView>
+                </Tabs.List>
+            </Tabs>
+
             {/* Header */}
             <View className="flex-row justify-between">
                 <View className="justify-center">
@@ -252,7 +262,6 @@ export const QuizContainer = () => {
                 <View>
                     <SelectPopover
                         items={options}
-                        separators={[3]}
                         activeItemIds={activeItemIds}
                         onCloseTriggerId={["tags"]}
                         onSelect={handleSelect}
@@ -314,7 +323,7 @@ export const QuizContainer = () => {
                     <Separator />
                 </If.Then>
             </If>
-            
+
             {/* Quiz list */}
             <QuizList />
 

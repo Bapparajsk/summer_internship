@@ -203,6 +203,10 @@ const commonIconMap = {
         Icon: Ionicons,
         name: "arrow-back-circle-outline"
     },
+    "room": {
+        Icon: FontAwesome6,
+        name: "door-open"
+    },
 
     // logo
     "logo-google": {

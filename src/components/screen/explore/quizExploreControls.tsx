@@ -130,7 +130,6 @@ function FilterCarousel() {
                             <Tabs.Trigger
                                 key={filter.id}
                                 value={filter.id}
-
                             >
                                 <Tabs.Label
                                     className={`font-poppins-medium text-xs items-center ${active
