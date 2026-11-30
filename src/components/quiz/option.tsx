@@ -7,6 +7,8 @@ export type QuizStatus =
     | 'correct'
     | 'incorrect'
     | 'selected'
+    | 'pending'
+    | 'failed'
     | 'unanswered';
 
 type QuizOptionProps = {
@@ -42,6 +44,22 @@ const statusConfig = {
         letterText: 'text-background',
         text: 'text-text-primary',
         indicator: 'border-2 border-primary/60 bg-primary/20',
+        symbol: '',
+    },
+    pending: {
+        container: 'border-primary/60 bg-primary/10',
+        letter: 'bg-primary',
+        letterText: 'text-background',
+        text: 'text-text-primary',
+        indicator: 'border-2 border-primary/60 bg-primary/20',
+        symbol: '',
+    },
+    failed: {
+        container: 'border-amber-500/60 bg-amber-500/10',
+        letter: 'bg-amber-500',
+        letterText: 'text-background',
+        text: 'text-text-primary',
+        indicator: 'border-2 border-amber-500/60 bg-amber-500/20',
         symbol: '',
     },
     unanswered: {

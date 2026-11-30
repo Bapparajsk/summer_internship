@@ -3,7 +3,6 @@ import { memo, ReactNode, useCallback, useEffect, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 
 import {
-    selectNavigationOptions,
     useQuizNavigationStore,
 } from '@/store/quiz';
 
@@ -17,6 +16,12 @@ export type OptionCardProps = {
     gameId: string;
     questionIndex: number;
     quiz: QuizQuestion;
+    onSubmitAnswer: (
+        questionIndex: number,
+        questionId: string,
+        selectedOptionIds: string[],
+        shouldAdvance?: boolean
+    ) => boolean;
 };
 
 const ScrollOptionCard = memo(({ children }: { children: ReactNode }) => {
@@ -46,6 +51,7 @@ export const OptionCard = memo(({
     gameId,
     questionIndex,
     quiz,
+    onSubmitAnswer,
 }: OptionCardProps) => {
 
     // Hidden options for this question only
@@ -60,29 +66,17 @@ export const OptionCard = memo(({
     );
 
     const handleSelect = useCallback((id: string) => {
-        if (status !== 'unanswered') return;
+        if (status !== 'unanswered' && status !== 'failed') return;
+
+        const selectedOptionIds = [id];
+        if (!onSubmitAnswer(questionIndex, quiz.id, selectedOptionIds, true)) return;
 
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-        if (quiz.type === 'MULTIPLE_CHOICE') {
-            const nextSelectedOptionIds = selectedOptionIds.includes(id)
-                ? selectedOptionIds.filter(optionId => optionId !== id)
-                : [...selectedOptionIds, id];
-            selectNavigationOptions({
-                index: questionIndex,
-                selectedOptionIds: nextSelectedOptionIds,
-            });
-        } else {
-            selectNavigationOptions({
-                index: questionIndex,
-                selectedOptionIds: [id],
-            });
-        }
-    }, [status, quiz.type, selectedOptionIds, questionIndex]);
+    }, [status, onSubmitAnswer, questionIndex, quiz.id]);
 
     // Handle 50/50 event
     const handleFiftyFiftyEvent = useCallback(() => {
-        if (status !== 'unanswered') return;
+        if (status !== 'unanswered' && status !== 'failed') return;
 
         const unselectedOptions = quiz.options.filter(
             option => !selectedOptionIds.includes(option.id)
@@ -122,9 +116,9 @@ export const OptionCard = memo(({
                 let optionStatus: QuizStatus = 'unanswered';
 
                 if (selectedOptionIds.includes(option.id)) {
-                    optionStatus = status === 'unanswered'
-                        ? 'selected'
-                        : status;
+                    optionStatus = status === 'correct' || status === 'incorrect'
+                        ? status
+                        : 'selected';
                 }
                 
                 return (
@@ -135,7 +129,7 @@ export const OptionCard = memo(({
                         id={option.id}
                         status={optionStatus}
                         onPress={handleSelect}
-                        disabled={hiddenOptions.includes(option.id) || status !== 'unanswered'}
+                        disabled={hiddenOptions.includes(option.id) || (status !== 'unanswered' && status !== 'failed')}
                         isFalse={hiddenOptions.includes(option.id)}
                     />
                 );

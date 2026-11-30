@@ -160,13 +160,17 @@ export const QuizGameHeader = ({ topic, icon, difficulty }: QuizGameHeaderProps)
 
             {/* Header Row */}
             <View className="mb-3 flex-row items-center justify-between">
-                <View className='justify-center'>
+                <View className='flex-1 justify-center pr-3'>
                     <Text className="text-xs uppercase font-poppins-medium tracking-wider text-zinc-500">
                         Question
                     </Text>
-                    <View className='flex-row gap-x-1 items-center justify-center'>
+                    <View className='flex-row items-center gap-x-1'>
                         <Icon name={name} color={"#ffffff"} size={12}/>
-                        <Text className='text-text-primary font-poppins-semibold'>
+                        <Text
+                            numberOfLines={2}
+                            ellipsizeMode="tail"
+                            className='flex-1 text-text-primary font-poppins-semibold'
+                        >
                             {topic}
                         </Text>
                     </View>

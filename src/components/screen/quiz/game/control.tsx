@@ -4,6 +4,8 @@ import { useSubmitAnswer } from '@/hooks/mutations/use-submit-answer';
 import type { StartedQuiz } from '@/types/quiz-game';
 import {
     reset,
+    markNavigationFailed,
+    markNavigationPending,
     setCurrentQuestionIndex,
     setDefaultNavigations,
     start,
@@ -12,7 +14,7 @@ import {
     useQuizNavigationStore,
     useQuizTimerStore,
 } from '@/store/quiz';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { QuizFooter } from './footer';
@@ -32,12 +34,19 @@ export const GameControl = () => {
     const currentQuestion = useQuizNavigationStore(
         state => state.navigations[state.currentQuestionIndex]
     );
+    const failedQuestionIndex = useQuizNavigationStore(state =>
+        state.navigations.findIndex(navigation => navigation.status === 'failed')
+    );
     const timeLeft = useQuizTimerStore(state => state.timeLeft);
+    const [pendingAnswerCount, setPendingAnswerCount] = useState(0);
+    const [answerError, setAnswerError] = useState<string | null>(null);
 
     const pagerRef = useRef<PagerView>(null);
     const requestedQuizRef = useRef(false);
     const initializedAttemptRef = useRef<string | null>(null);
     const finishingRef = useRef(false);
+    const finishRequestedRef = useRef(false);
+    const inFlightAnswersRef = useRef(new Set<number>());
 
     const {
         mutate: startQuizAttempt,
@@ -45,7 +54,7 @@ export const GameControl = () => {
         isError: startError,
         error: startErrorDetails,
     } = useStartQuiz();
-    const submitAnswer = useSubmitAnswer();
+    const { mutateAsync: submitAnswerAsync } = useSubmitAnswer();
     const {
         mutate: finishQuizAttempt,
         isPending: isFinishing,
@@ -109,63 +118,141 @@ export const GameControl = () => {
         });
     }, [finishQuizAttempt, router, startResult]);
 
+    const finishAfterSubmittedAnswers = useCallback(() => {
+        if (
+            !finishRequestedRef.current ||
+            inFlightAnswersRef.current.size > 0
+        ) {
+            return;
+        }
+
+        const { navigations, totalQuestions } =
+            useQuizNavigationStore.getState();
+        const allAnswersSubmitted =
+            navigations.length === totalQuestions &&
+            navigations.every(
+                navigation =>
+                    navigation.status === 'correct' ||
+                    navigation.status === 'incorrect'
+            );
+
+        if (allAnswersSubmitted) {
+            finishAttempt();
+        }
+    }, [finishAttempt]);
+
     useEffect(() => {
         const timer = useQuizTimerStore.getState();
         if (
             timeLeft === 0 &&
             timer.timeLeft === 0 &&
             timer.isRunning &&
+            pendingAnswerCount === 0 &&
             startedQuiz &&
             startedQuiz.questions.length > 0 &&
             initializedAttemptRef.current === startResult?.attemptId
         ) {
             finishAttempt();
         }
-    }, [finishAttempt, startResult?.attemptId, startedQuiz, timeLeft]);
+    }, [finishAttempt, pendingAnswerCount, startResult?.attemptId, startedQuiz, timeLeft]);
 
     useEffect(() => () => stop(), []);
 
-    const handleNext = () => {
-        if (!startedQuiz || !currentQuestion) return;
-
-        if (currentQuestion.status === 'unanswered') {
-            const attemptId = startResult?.attemptId;
-            if (
-                !attemptId ||
-                !currentQuestion.selectedOptionIds.length ||
-                submitAnswer.isPending
-            ) {
-                return;
-            }
-
-            const questionIndex = currentQuestionIndex;
-            const question = startedQuiz.questions[questionIndex];
-            submitAnswer.mutate(
-                {
-                    attemptId,
-                    answer: {
-                        questionId: question.id,
-                        selectedOptionIds: currentQuestion.selectedOptionIds,
-                    },
-                },
-                {
-                    onSuccess: response => {
-                        updateNavigation({
-                            index: questionIndex,
-                            status: response.isCorrect ? 'correct' : 'incorrect',
-                        });
-                    },
-                }
-            );
-            return;
+    const submitOptionAnswer = useCallback((
+        questionIndex: number,
+        questionId: string,
+        selectedOptionIds: string[],
+        shouldAdvance = true
+    ) => {
+        const attemptId = startResult?.attemptId;
+        const currentStatus =
+            useQuizNavigationStore.getState().navigations[questionIndex]?.status;
+        if (
+            !attemptId ||
+            !startedQuiz ||
+            (currentStatus !== 'unanswered' && currentStatus !== 'failed') ||
+            inFlightAnswersRef.current.has(questionIndex)
+        ) {
+            return false;
         }
 
+        const isLastQuestion =
+            questionIndex === startedQuiz.questions.length - 1;
+        if (shouldAdvance && isLastQuestion) {
+            finishRequestedRef.current = true;
+        }
+
+        inFlightAnswersRef.current.add(questionIndex);
+        setPendingAnswerCount(inFlightAnswersRef.current.size);
+        markNavigationPending({ index: questionIndex, selectedOptionIds });
+
+        // if (shouldAdvance && !isLastQuestion) {
+        //     pagerRef.current?.setPage(questionIndex + 1);
+        // }
+
+        void submitAnswerAsync({
+                attemptId,
+                answer: { questionId, selectedOptionIds },
+            })
+            .then(response => {
+                    updateNavigation({
+                        index: questionIndex,
+                        status: response.isCorrect ? 'correct' : 'incorrect',
+                    });
+                    inFlightAnswersRef.current.delete(questionIndex);
+                    setPendingAnswerCount(inFlightAnswersRef.current.size);
+
+                    const hasFailedAnswers =
+                        useQuizNavigationStore.getState().navigations.some(
+                            navigation => navigation.status === 'failed'
+                        );
+                    if (!hasFailedAnswers) setAnswerError(null);
+                    finishAfterSubmittedAnswers();
+                })
+            .catch(error => {
+                markNavigationFailed(questionIndex);
+                inFlightAnswersRef.current.delete(questionIndex);
+                setPendingAnswerCount(inFlightAnswersRef.current.size);
+                setAnswerError(
+                    error instanceof Error
+                        ? error.message
+                        : 'Unable to submit your answer. Please retry.'
+                );
+            });
+        return true;
+    }, [finishAfterSubmittedAnswers, startResult, startedQuiz, submitAnswerAsync]);
+
+    const handleNext = () => {
+        if (
+            !startedQuiz ||
+            !currentQuestion ||
+            (currentQuestion.status !== 'correct' &&
+                currentQuestion.status !== 'incorrect')
+        ) return;
+
         if (currentQuestionIndex === startedQuiz.questions.length - 1) {
-            finishAttempt();
+            finishRequestedRef.current = true;
+            finishAfterSubmittedAnswers();
             return;
         }
 
         pagerRef.current?.setPage(currentQuestionIndex + 1);
+    };
+
+    const retryFailedAnswer = () => {
+        if (failedQuestionIndex < 0) return;
+
+        const navigation =
+            useQuizNavigationStore.getState().navigations[failedQuestionIndex];
+        const question = startedQuiz?.questions[failedQuestionIndex];
+        if (!navigation || !question) return;
+
+        submitOptionAnswer(
+            failedQuestionIndex,
+            question.id,
+            navigation.selectedOptionIds,
+            false
+        );
     };
 
     const handlePrev = () => {
@@ -213,7 +300,6 @@ export const GameControl = () => {
         );
     }
 
-    const answerError = submitAnswer.error?.message;
     const finishErrorMessage = finishErrorDetails?.message;
     const difficulty = ({
         EASY: 'easy',
@@ -234,6 +320,13 @@ export const GameControl = () => {
                     {answerError ?? finishErrorMessage}
                 </Text>
             )}
+            {failedQuestionIndex >= 0 && (
+                <Button
+                    title={`Retry answer to question ${failedQuestionIndex + 1}`}
+                    onPress={retryFailedAnswer}
+                    style={{ marginTop: 8 }}
+                />
+            )}
 
             <PagerView
                 ref={pagerRef}
@@ -253,6 +346,7 @@ export const GameControl = () => {
                         questionIndex={index}
                         quiz={question}
                         gameId={`quiz-${startedQuiz.id}-${index}`}
+                        onSubmitAnswer={submitOptionAnswer}
                     />
                 ))}
             </PagerView>
@@ -261,8 +355,7 @@ export const GameControl = () => {
                 currentQuestion={currentQuestionIndex + 1}
                 onNext={handleNext}
                 onPrev={handlePrev}
-                canSubmit={Boolean(currentQuestion?.selectedOptionIds.length)}
-                isLoading={submitAnswer.isPending || isFinishing}
+                isLoading={isFinishing}
             />
             <Dialog
                 isOpen={isFinishing}

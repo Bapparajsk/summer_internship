@@ -8,12 +8,19 @@ type QuizOptionsSectionProps =  {
     questionIndex: number;
     quiz: QuizQuestion
     gameId: string
+    onSubmitAnswer: (
+        questionIndex: number,
+        questionId: string,
+        selectedOptionIds: string[],
+        shouldAdvance?: boolean
+    ) => boolean;
 }; 
 
 const QuizOptionsSection = ({
     questionIndex,
     quiz,
-    gameId
+    gameId,
+    onSubmitAnswer,
 }: QuizOptionsSectionProps) => {
     return (
         <View style={{ flex: 1, marginTop: 12 }}>
@@ -23,7 +30,12 @@ const QuizOptionsSection = ({
             </QuizQuestionCard>
 
             {/* <QuizPowerUps /> */}
-            <OptionCard gameId={gameId} questionIndex={questionIndex} quiz={quiz} />
+            <OptionCard
+                gameId={gameId}
+                questionIndex={questionIndex}
+                quiz={quiz}
+                onSubmitAnswer={onSubmitAnswer}
+            />
         </View>
     );
 };

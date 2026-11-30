@@ -14,7 +14,6 @@ type QuizFooterProps = {
     currentQuestion: number;
     onNext?: () => void;
     onPrev?: () => void;
-    canSubmit: boolean;
     isLoading: boolean;
 };
 
@@ -48,6 +47,7 @@ const ProgressDot = memo(({ index, active }: ProgressDotProps) => {
                 "bg-gray-400": active,
                 "bg-cyan-400": status === "correct",
                 "bg-rose-400": status === "incorrect",
+                "bg-amber-400": status === "failed",
             })}
         />
     );
@@ -61,15 +61,19 @@ const ProgressTracker = memo(({ currentQuestion }: {
     const totalQuestions = useQuizNavigationStore(
         state => state.totalQuestions
     );
+    const dotCount = totalQuestions
+    const currentDotIndex = totalQuestions > 0
+        ? Math.floor((currentQuestion - 1) * dotCount / totalQuestions)
+        : -1;
 
     return (
         <View className="mb-5 items-center">
-            <View className="flex-row items-center gap-2">
-                {Array.from({ length: totalQuestions }, (_, index) => (
+            <View className="w-[80%] flex-row flex-wrap items-center justify-center gap-2">
+                {Array.from({ length: dotCount }, (_, dotIndex) => (
                     <ProgressDot
-                        key={index}
-                        index={index}
-                        active={currentQuestion - 1 === index}
+                        key={dotIndex}
+                        index={dotIndex}
+                        active={currentDotIndex === dotIndex}
                     />
                 ))}
             </View>
@@ -83,21 +87,23 @@ export const QuizFooter = memo(({
     currentQuestion,
     onNext,
     onPrev,
-    canSubmit,
     isLoading,
 }: QuizFooterProps) => {
     const totalQuestions = useQuizNavigationStore(
         state => state.totalQuestions
     );
     const hasAnswered = useQuizNavigationStore(
-        state => state.navigations[currentQuestion - 1]?.status !== "unanswered"
+        state => {
+            const status = state.navigations[currentQuestion - 1]?.status;
+            return status === "correct" || status === "incorrect";
+        }
     );
 
-    const buttonText = currentQuestion === totalQuestions && hasAnswered
-        ? "Finish Quiz"
-        : hasAnswered
-            ? "Next Question"
-            : "Submit Answer";
+    const buttonText = !hasAnswered
+        ? "Choose an Answer"
+        : currentQuestion === totalQuestions
+            ? "Finish Quiz"
+            : "Next Question";
 
     return (
         <View className="mt-auto pt-4">
@@ -124,7 +130,7 @@ export const QuizFooter = memo(({
                         theme="light"
                         rightIcon={currentQuestion === totalQuestions && hasAnswered ? "flag" : "arrow-forward"}
                         isLoading={isLoading}
-                        disabled={!hasAnswered && !canSubmit}
+                        disabled={!hasAnswered || isLoading}
                     />
                 </View>
             </View>

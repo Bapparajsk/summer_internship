@@ -53,7 +53,7 @@ export const setCurrentQuestionIndex = (
     });
 };
 
-export const selectNavigationOptions = ({
+export const markNavigationPending = ({
     index,
     selectedOptionIds,
 }: {
@@ -63,7 +63,10 @@ export const selectNavigationOptions = ({
     useQuizNavigationStore.setState(state => {
         const current = state.navigations[index];
 
-        if (!current || current.status !== "unanswered") {
+        if (
+            !current ||
+            (current.status !== "unanswered" && current.status !== "failed")
+        ) {
             return state;
         }
 
@@ -71,12 +74,25 @@ export const selectNavigationOptions = ({
 
         navigations[index] = {
             ...current,
+            status: "pending",
             selectedOptionIds,
         };
 
         return {
             navigations,
         };
+    });
+};
+
+export const markNavigationFailed = (index: number) => {
+    useQuizNavigationStore.setState(state => {
+        const current = state.navigations[index];
+        if (!current || current.status !== "pending") return state;
+
+        const navigations = [...state.navigations];
+        navigations[index] = { ...current, status: "failed" };
+
+        return { navigations };
     });
 };
 
@@ -90,7 +106,7 @@ export const updateNavigation = ({
     useQuizNavigationStore.setState(state => {
         const current = state.navigations[index];
 
-        if (!current || current.status !== "unanswered") {
+        if (!current || current.status !== "pending") {
             return state;
         }
 
