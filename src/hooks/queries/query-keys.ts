@@ -17,6 +17,12 @@ export const queryKeys = {
         detail: (id: string) => [...queryKeys.quizzes.details(), id] as const,
     },
 
+    quiz_game: {
+        all: ["quiz-game"] as const,
+        attempt: (attemptId: string) =>
+            [...queryKeys.quiz_game.all, attemptId] as const,
+    },
+
     rooms: {
         all: ["rooms"] as const,
         detail: (id: string) =>

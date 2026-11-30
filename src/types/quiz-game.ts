@@ -1,0 +1,59 @@
+export type QuizOption = {
+  id: string;
+  text: string;
+  order: number;
+};
+
+export type QuizQuestion = {
+  id: string;
+  question: string;
+  type: "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
+  points: number;
+  randomize: boolean;
+  order: number;
+  options: QuizOption[];
+};
+
+export type StartedQuiz = {
+  id: string;
+  title: string;
+  chapter: string;
+  description: string;
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+  icon: string;
+  duration: number;
+  randomize: boolean;
+  show_correct_answers: boolean;
+  questions: QuizQuestion[];
+};
+
+export type StartQuizResponse = {
+  attemptId: string;
+  startedAt: string;
+  expiresAt: string;
+  quiz: StartedQuiz;
+};
+
+export type SubmitAnswerInput = {
+  questionId: string;
+  selectedOptionIds: string[];
+};
+
+export type SubmitAnswerResponse = {
+  questionId: string;
+  isCorrect: boolean;
+  pointsAwarded: number;
+  answered: number;
+  totalQuestions: number;
+  completed: boolean;
+};
+
+export type FinishQuizResponse = {
+  attemptId: string;
+  status: "COMPLETED";
+  score: number;
+  correct: number;
+  incorrect: number;
+  accuracy: number;
+  answered: number;
+};
