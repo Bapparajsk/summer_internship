@@ -1,12 +1,12 @@
 import { memo } from "react";
 import { View } from "react-native";
 import { QuizQuestionCard } from "@/components/quiz";
-import { QuizData } from "./temp-data";
+import type { QuizQuestion } from "@/types/quiz-game";
 import { OptionCard } from "@/components/quiz/optionCard";
 
 type QuizOptionsSectionProps =  {
     questionIndex: number;
-    quiz: QuizData
+    quiz: QuizQuestion
     gameId: string
 }; 
 
@@ -23,7 +23,7 @@ const QuizOptionsSection = ({
             </QuizQuestionCard>
 
             {/* <QuizPowerUps /> */}
-            <OptionCard gameId={gameId} questionIndex={questionIndex} correctAnswer={quiz.correctAnswer} options={quiz.options} />
+            <OptionCard gameId={gameId} questionIndex={questionIndex} quiz={quiz} />
         </View>
     );
 };

@@ -6,6 +6,7 @@ import Animated, { LinearTransition } from "react-native-reanimated";
 export type QuizStatus =
     | 'correct'
     | 'incorrect'
+    | 'selected'
     | 'unanswered';
 
 type QuizOptionProps = {
@@ -35,6 +36,14 @@ const statusConfig = {
         indicator: 'bg-danger',
         symbol: '✗',
     },
+    selected: {
+        container: 'border-primary/60 bg-primary/10',
+        letter: 'bg-primary',
+        letterText: 'text-background',
+        text: 'text-text-primary',
+        indicator: 'border-2 border-primary/60 bg-primary/20',
+        symbol: '',
+    },
     unanswered: {
         container: 'border-border-subtle bg-white/4',
         letter: 'bg-surface-container-high',
@@ -55,8 +64,8 @@ export const QuizOption = memo(({
     isFalse = false,
 }: QuizOptionProps) => {
 
-    const isUnanswered = status === 'unanswered';
-    const isDisabled = disabled || !isUnanswered;
+    const isSelectable = status === 'unanswered' || status === 'selected';
+    const isDisabled = disabled || !isSelectable;
 
     const config = statusConfig[status];
 
@@ -106,7 +115,7 @@ export const QuizOption = memo(({
                 </View>
 
                 {/* Status Indicator */}
-                {isUnanswered ? (
+                {isSelectable ? (
                     <View
                         className={cn(
                             'h-5 w-5 shrink-0 rounded-full',

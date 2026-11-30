@@ -15,7 +15,7 @@ import Animated, {
     withSpring,
 } from 'react-native-reanimated';
 import { cn } from 'heroui-native';
-import { getCommonIcon, IconName } from '@/components/lib/icon';
+import { getCommonIcon } from '@/components/lib/icon';
 import { QuizPowerUps } from '@/components/quiz';
 import { difficultyColors, DifficultyColorsType } from '@/utils/quiz/difficulty.config';
 
@@ -138,7 +138,7 @@ const QuizTimer = () => {
 
 type QuizGameHeaderProps = {
     topic: string;
-    icon: IconName
+    icon: string
     difficulty: DifficultyColorsType
 };
 

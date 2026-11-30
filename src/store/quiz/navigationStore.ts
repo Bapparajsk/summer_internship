@@ -4,7 +4,7 @@ import { create } from "zustand";
 export type QuizNavigationType = {
     questionIndex: number;
     status: QuizStatus;
-    selectedOption?: string;
+    selectedOptionIds: string[];
 };
 
 type QuizNavigationStore = {
@@ -38,7 +38,7 @@ export const setDefaultNavigations = (
             (_, index) => ({
                 questionIndex: index,
                 status: "unanswered",
-                selectedOption: undefined,
+                selectedOptionIds: [],
             })
         ),
         totalAnswered: 0,
@@ -53,14 +53,12 @@ export const setCurrentQuestionIndex = (
     });
 };
 
-export const updateNavigation = ({
+export const selectNavigationOptions = ({
     index,
-    status,
-    selectedOption,
+    selectedOptionIds,
 }: {
     index: number;
-    status: QuizStatus;
-    selectedOption?: string;
+    selectedOptionIds: string[];
 }) => {
     useQuizNavigationStore.setState(state => {
         const current = state.navigations[index];
@@ -73,9 +71,31 @@ export const updateNavigation = ({
 
         navigations[index] = {
             ...current,
-            status,
-            selectedOption,
+            selectedOptionIds,
         };
+
+        return {
+            navigations,
+        };
+    });
+};
+
+export const updateNavigation = ({
+    index,
+    status,
+}: {
+    index: number;
+    status: QuizStatus;
+}) => {
+    useQuizNavigationStore.setState(state => {
+        const current = state.navigations[index];
+
+        if (!current || current.status !== "unanswered") {
+            return state;
+        }
+
+        const navigations = [...state.navigations];
+        navigations[index] = { ...current, status };
 
         return {
             navigations,

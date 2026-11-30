@@ -3,19 +3,20 @@ import { memo, ReactNode, useCallback, useEffect, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 
 import {
-    updateNavigation,
+    selectNavigationOptions,
     useQuizNavigationStore,
 } from '@/store/quiz';
 
 import { QuizOption, QuizStatus } from './option';
-import { QuizData } from '../screen/quiz/game/temp-data';
+import type { QuizQuestion } from '@/types/quiz-game';
 import { roomEvents } from '@/events/roomEvents';
+
+const EMPTY_SELECTED_OPTION_IDS: string[] = [];
 
 export type OptionCardProps = {
     gameId: string;
     questionIndex: number;
-    options: QuizData['options'];
-    correctAnswer: QuizData['correctAnswer'];
+    quiz: QuizQuestion;
 };
 
 const ScrollOptionCard = memo(({ children }: { children: ReactNode }) => {
@@ -44,8 +45,7 @@ ScrollOptionCard.displayName = 'ScrollOptionCard';
 export const OptionCard = memo(({
     gameId,
     questionIndex,
-    options,
-    correctAnswer,
+    quiz,
 }: OptionCardProps) => {
 
     // Hidden options for this question only
@@ -55,44 +55,42 @@ export const OptionCard = memo(({
         state => state.navigations[questionIndex]?.status ?? 'unanswered'
     );
 
-    const selectedOption = useQuizNavigationStore(
-        state => state.navigations[questionIndex]?.selectedOption
+    const selectedOptionIds = useQuizNavigationStore(
+        state => state.navigations[questionIndex]?.selectedOptionIds ?? EMPTY_SELECTED_OPTION_IDS
     );
 
-    const handleSelect = useCallback(async (id: string) => {
+    const handleSelect = useCallback((id: string) => {
         if (status !== 'unanswered') return;
 
-        const isCorrect = id === correctAnswer;
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-        if (isCorrect) {
-            await Haptics.impactAsync(
-                Haptics.ImpactFeedbackStyle.Light
-            );
+        if (quiz.type === 'MULTIPLE_CHOICE') {
+            const nextSelectedOptionIds = selectedOptionIds.includes(id)
+                ? selectedOptionIds.filter(optionId => optionId !== id)
+                : [...selectedOptionIds, id];
+            selectNavigationOptions({
+                index: questionIndex,
+                selectedOptionIds: nextSelectedOptionIds,
+            });
         } else {
-            await Haptics.notificationAsync(
-                Haptics.NotificationFeedbackType.Error
-            );
+            selectNavigationOptions({
+                index: questionIndex,
+                selectedOptionIds: [id],
+            });
         }
-
-        updateNavigation({
-            index: questionIndex,
-            selectedOption: id,
-            status: isCorrect ? 'correct' : 'incorrect',
-        });
-    }, [status, correctAnswer, questionIndex]);
+    }, [status, quiz.type, selectedOptionIds, questionIndex]);
 
     // Handle 50/50 event
     const handleFiftyFiftyEvent = useCallback(() => {
         if (status !== 'unanswered') return;
 
-        const incorrectOptions = options.filter(
-            option => option.id !== correctAnswer
+        const unselectedOptions = quiz.options.filter(
+            option => !selectedOptionIds.includes(option.id)
         );
 
-        if (incorrectOptions.length < 2) return;
+        if (unselectedOptions.length < 2) return;
 
-        // Randomly shuffle incorrect options
-        const shuffled = [...incorrectOptions];
+        const shuffled = [...unselectedOptions];
 
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -105,7 +103,7 @@ export const OptionCard = memo(({
             ...new Set([...prev, ...hiddenOptionIds]),
         ]);
 
-    }, [status, options, correctAnswer]);
+    }, [status, quiz.options, selectedOptionIds]);
 
 
 
@@ -119,23 +117,21 @@ export const OptionCard = memo(({
 
     return (
         <ScrollOptionCard>
-            {options.map((option, optionIndex) => {
+            {quiz.options.map((option, optionIndex) => {
                 
                 let optionStatus: QuizStatus = 'unanswered';
 
-                if (selectedOption !== undefined) {
-                    if (option.id === correctAnswer) {
-                        optionStatus = 'correct';
-                    } else if (option.id === selectedOption) {
-                        optionStatus = 'incorrect';
-                    }
+                if (selectedOptionIds.includes(option.id)) {
+                    optionStatus = status === 'unanswered'
+                        ? 'selected'
+                        : status;
                 }
                 
                 return (
                     <QuizOption
                         key={option.id}
                         letter={String.fromCharCode(65 + optionIndex)}
-                        option={option.option}
+                        option={option.text}
                         id={option.id}
                         status={optionStatus}
                         onPress={handleSelect}

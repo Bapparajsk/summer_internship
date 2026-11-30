@@ -44,9 +44,9 @@ export const QuizList = () => {
                     onPress={() => {
                         router.push({
                             pathname: "/quiz/game",
-                            // params: {
-                            //     quizId: item.id
-                            // }
+                            params: {
+                                quizId: item.id,
+                            },
                         })
                     }}
                 />

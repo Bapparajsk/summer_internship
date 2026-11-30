@@ -14,6 +14,8 @@ type QuizFooterProps = {
     currentQuestion: number;
     onNext?: () => void;
     onPrev?: () => void;
+    canSubmit: boolean;
+    isLoading: boolean;
 };
 
 type ProgressDotProps = {
@@ -81,6 +83,8 @@ export const QuizFooter = memo(({
     currentQuestion,
     onNext,
     onPrev,
+    canSubmit,
+    isLoading,
 }: QuizFooterProps) => {
     const totalQuestions = useQuizNavigationStore(
         state => state.totalQuestions
@@ -89,11 +93,7 @@ export const QuizFooter = memo(({
         state => state.navigations[currentQuestion - 1]?.status !== "unanswered"
     );
 
-    const totalAnswered = useQuizNavigationStore(
-        state => state.totalAnswered
-    )
-
-    const buttonText = totalAnswered === totalQuestions
+    const buttonText = currentQuestion === totalQuestions && hasAnswered
         ? "Finish Quiz"
         : hasAnswered
             ? "Next Question"
@@ -107,7 +107,7 @@ export const QuizFooter = memo(({
                 <View className="w-2/6">
                     <Button
                         title="Prev"
-                        disabled={currentQuestion === 1}
+                        disabled={currentQuestion === 1 || isLoading}
                         variant={"outline"}
                         onPress={onPrev}
                         leftIcon={currentQuestion === 1 ? "close-circle-outline" : "arrow-back"}
@@ -122,7 +122,9 @@ export const QuizFooter = memo(({
                         textStyle={{ marginRight: 5 }}
                         variant="outline"
                         theme="light"
-                        rightIcon={totalAnswered === totalQuestions ? "flag" : "arrow-forward"}
+                        rightIcon={currentQuestion === totalQuestions && hasAnswered ? "flag" : "arrow-forward"}
+                        isLoading={isLoading}
+                        disabled={!hasAnswered && !canSubmit}
                     />
                 </View>
             </View>
