@@ -10,6 +10,8 @@ export type QuizListItem = {
     icon: string;
     duration: number;
     status: QuizStatus;
+    randomize: boolean,
+    show_correct_answers: boolean,
     createdAt: string;
     updatedAt: string;
     _count: {

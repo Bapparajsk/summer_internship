@@ -2,6 +2,7 @@ import { Text, View, ActivityIndicator } from "react-native";
 import { useQuizzes } from "@/hooks/queries/use-quizzes";
 import { FlashList } from "@shopify/flash-list";
 import { QuizCard } from "@/components/quiz";
+import { useRouter } from "expo-router";
 
 
 export const QuizList = () => {
@@ -15,6 +16,8 @@ export const QuizList = () => {
         isFetchingNextPage,
         refetch,
     } = useQuizzes();
+
+    const router = useRouter();
 
     const quizzes = data?.pages.flatMap((page) => page.data) ?? [];
 
@@ -38,9 +41,14 @@ export const QuizList = () => {
             renderItem={({ item }) => (
                 <QuizCard
                     {...item}
-                // onPress={() => {
-                //     router.push("/quiz/waiting_room")
-                // }}
+                    onPress={() => {
+                        router.push({
+                            pathname: "/quiz/game",
+                            // params: {
+                            //     quizId: item.id
+                            // }
+                        })
+                    }}
                 />
             )}
             onEndReached={() => {
