@@ -2,7 +2,8 @@ import { ScreenWrapper } from '@/components/screen'
 import { CompletionHero, CompletionAtmosphere, PerformanceCard, ParticipantUser, Participant } from '@/components/screen/quiz/completionWaitingRoom'
 import { WaitingExperience } from '@/components/screen/quiz/completionWaitingRoom/waitingExperience';
 import { RoomInfoHeader } from '@/components/screen/quiz/waitingRoom'
-import { View } from 'react-native'
+import { useLocalSearchParams } from 'expo-router';
+import { Text, View } from 'react-native'
 
 const participants: Participant[] = [
     {
@@ -51,7 +52,33 @@ const participants: Participant[] = [
     },
 ];
 
+type LocalSearchParams = {
+    gameResult?: string;
+    gameDetails?: string;
+    isRoom?: "true" | "false";
+}
+
 export default function CompletionWaitingRoomScreen() {
+
+    const { gameDetails, gameResult, isRoom } = useLocalSearchParams<LocalSearchParams>();
+
+
+    if (!gameDetails || !gameResult || isRoom === undefined) {
+        return (
+            <ScreenWrapper
+                path={"quiz/waiting-room"}
+                showFooter={false}
+                paddingTop={10}
+            >
+                <View className="items-center px-4">
+                    <Text className="mb-2 text-center font-poppins-semibold text-xl tracking-tight text-text-primary">
+                        Invalid Room Info
+                    </Text>
+                </View>
+            </ScreenWrapper>
+        )
+    }
+
     return (
         <ScreenWrapper
             path={"quiz/waiting-room"}
@@ -59,12 +86,7 @@ export default function CompletionWaitingRoomScreen() {
             paddingTop={10}
         >
             <RoomInfoHeader
-                hostName="Bapparaj"
-                title="Data Structures Challenge"
-                category="DSA & Algorithms"
-                questionCount={20}
-                durationMinutes={10}
-                difficulty="Intermediate"
+                headerInfo={gameDetails}
             />
             <View className="relative overflow-hidden rounded-[38px] border border-border bg-surface-container-low">
 

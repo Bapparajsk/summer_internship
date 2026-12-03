@@ -1,33 +1,48 @@
+import { QuizDifficulty } from "@/types/quiz";
 import { Text, View } from "react-native";
 
-interface RoomInfoHeaderProps {
+export type RoomInfoHeaderProps = {
     hostName?: string;
-    title?: string;
-    category?: string;
-    questionCount?: number;
-    durationMinutes?: number;
-    difficulty?: "Beginner" | "Intermediate" | "Advanced";
+    title: string;
+    chapter: string;
+    questionCount: number;
+    durationMinutes: number;
+    difficulty: QuizDifficulty;
 }
 
-export function RoomInfoHeader({
-    hostName = "Bappa",
-    title = "Data Structures Challenge",
-    category = "DSA & Algorithms",
-    questionCount = 20,
-    durationMinutes = 10,
-    difficulty = "Intermediate",
-}: RoomInfoHeaderProps) {
+const verifyInfo = (info: string) => {
+    const data = JSON.parse(info) as RoomInfoHeaderProps;
+
+    const isCorrect = data && data.title && data.chapter && data.questionCount !== undefined && data.durationMinutes !== undefined && data.difficulty !== undefined;
+
+    return { isCorrect, data };
+}
+
+export function RoomInfoHeader({headerInfo}: {headerInfo: string}) {
+    const { isCorrect, data } = verifyInfo(headerInfo);
+
+    if (!isCorrect || !data) {
+        return (
+            <View className="items-center px-4">
+                <Text className="mb-2 text-center font-poppins-semibold text-xl tracking-tight text-text-primary">
+                    Invalid Room Info
+                </Text>
+            </View>
+        );
+    }
+
+    const { hostName, title, chapter, questionCount, durationMinutes, difficulty } = data;
     return (
         <View className="items-center px-4">
             {/* Host */}
-            <View className="mb-2 flex-row items-center gap-2 rounded-full bg-surface-container-low px-3 py-1">
+            {hostName && <View className="mb-2 flex-row items-center gap-2 rounded-full bg-surface-container-low px-3 py-1">
                 <Text className="font-poppins-light text-xs text-text-secondary">
                     Host:{" "}
                     <Text className="font-poppins-semibold text-text-primary">
                         {hostName}
                     </Text>
                 </Text>
-            </View>
+            </View>}
 
             {/* Room title */}
             <Text className="mb-2 text-center font-poppins-semibold text-xl tracking-tight text-text-primary">
@@ -36,7 +51,7 @@ export function RoomInfoHeader({
 
             {/* Metadata */}
             <View className="flex-row flex-wrap items-center justify-center gap-1.5">
-                <MetadataChip label={category} variant="primary" />
+                <MetadataChip label={chapter} variant="primary" />
 
                 <MetadataChip
                     label={`${questionCount} Qs · ${durationMinutes}m`}
@@ -53,7 +68,7 @@ function MetadataChip({
     label,
     variant,
 }: {
-    label: string;
+    label: QuizDifficulty | string | undefined;
     variant: "primary" | "secondary" | "muted";
 }) {
     const textColor =

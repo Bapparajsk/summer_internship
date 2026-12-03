@@ -46,6 +46,11 @@ export const QuizList = () => {
                             pathname: "/quiz/game",
                             params: {
                                 quizId: item.id,
+                                title: item.title,
+                                chapter: item.chapter,
+                                questionCount: item._count.questions,
+                                durationMinutes: item.duration,
+                                difficulty: item.difficulty,
                             },
                         })
                     }}

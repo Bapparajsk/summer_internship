@@ -1,7 +1,7 @@
 import { useFinishQuiz } from '@/hooks/mutations/use-finish-quiz';
 import { useStartQuiz } from '@/hooks/mutations/use-start-quiz';
 import { useSubmitAnswer } from '@/hooks/mutations/use-submit-answer';
-import type { StartedQuiz } from '@/types/quiz-game';
+import type { FinishQuizResponse, StartedQuiz } from '@/types/quiz-game';
 import {
     reset,
     markNavigationFailed,
@@ -25,10 +25,17 @@ import { Dialog } from 'heroui-native';
 import { Button } from '@/components/ui/button';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { shuffleArray } from '@/utils/quiz/shuffleArray';
+import { RoomInfoHeaderProps } from '../waitingRoom';
+
+type LocalSearchParams = Partial<RoomInfoHeaderProps> & {
+    quizId?: string
+}
 
 export const GameControl = () => {
-    const { quizId } = useLocalSearchParams<{ quizId?: string }>();
+    const { quizId, title, chapter, questionCount, durationMinutes, difficulty: gameDifficulty } = useLocalSearchParams() as LocalSearchParams;
+
     const router = useRouter();
+
     const currentQuestionIndex = useQuizNavigationStore(
         state => state.currentQuestionIndex
     );
@@ -38,6 +45,7 @@ export const GameControl = () => {
     const failedQuestionIndex = useQuizNavigationStore(state =>
         state.navigations.findIndex(navigation => navigation.status === 'failed')
     );
+
     const timeLeft = useQuizTimerStore(state => state.timeLeft);
     const [pendingAnswerCount, setPendingAnswerCount] = useState(0);
     const [answerError, setAnswerError] = useState<string | null>(null);
@@ -63,6 +71,24 @@ export const GameControl = () => {
         error: finishErrorDetails,
     } = useFinishQuiz();
     const startedQuiz: StartedQuiz | undefined = startResult?.quiz;
+
+    const redirectToCompletionScreen = useCallback((result: FinishQuizResponse) => {
+        router.replace({
+            pathname: "/quiz/completion_waiting_room",
+            params: {
+                gameResult: JSON.stringify(result),
+                gameDetails: JSON.stringify({
+                    quizId,
+                    title,
+                    chapter,
+                    questionCount,
+                    durationMinutes,
+                    gameDifficulty
+                }),
+                isRoom: "false",
+            }
+        });
+    }, [chapter, durationMinutes, gameDifficulty, questionCount, quizId, router, title]);
 
     const requestQuizStart = useCallback(() => {
         if (!quizId || requestedQuizRef.current) return;
@@ -110,20 +136,14 @@ export const GameControl = () => {
         finishingRef.current = true;
         finishQuizAttempt(attemptId, {
             onSuccess: (result) => {
+                redirectToCompletionScreen(result);
                 stop();
-                router.replace({
-                    pathname: "/quiz/completion_waiting_room",
-                    params: {
-                        gameResult: JSON.stringify(result),
-                        isRoom: "false",
-                    }
-                });
             },
             onError: () => {
                 finishingRef.current = false;
             },
         });
-    }, [finishQuizAttempt, router, startResult]);
+    }, [finishQuizAttempt, redirectToCompletionScreen, startResult]);
 
     const finishAfterSubmittedAnswers = useCallback(() => {
         if (
