@@ -9,6 +9,7 @@ import {
 import { QuizOption, QuizStatus } from './option';
 import type { QuizQuestion } from '@/types/quiz-game';
 import { roomEvents } from '@/events/roomEvents';
+import { shuffleArray } from '@/utils/quiz/shuffleArray';
 
 const EMPTY_SELECTED_OPTION_IDS: string[] = [];
 
@@ -99,8 +100,6 @@ export const OptionCard = memo(({
 
     }, [status, quiz.options, selectedOptionIds]);
 
-
-
     useEffect(() => {
         return roomEvents.subscribe(
             'lifelineUsed',
@@ -109,9 +108,11 @@ export const OptionCard = memo(({
         );
     }, [handleFiftyFiftyEvent, gameId]);
 
+    const quizOptions = !quiz.randomize ? quiz.options : shuffleArray(quiz.options);
+
     return (
         <ScrollOptionCard>
-            {quiz.options.map((option, optionIndex) => {
+            {quizOptions.map((option, optionIndex) => {
                 
                 let optionStatus: QuizStatus = 'unanswered';
 

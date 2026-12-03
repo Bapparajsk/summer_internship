@@ -14,7 +14,7 @@ import {
     useQuizNavigationStore,
     useQuizTimerStore,
 } from '@/store/quiz';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { QuizFooter } from './footer';
@@ -24,6 +24,7 @@ import { QuizTimeoutModal } from './timeoutModal';
 import { Dialog } from 'heroui-native';
 import { Button } from '@/components/ui/button';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { shuffleArray } from '@/utils/quiz/shuffleArray';
 
 export const GameControl = () => {
     const { quizId } = useLocalSearchParams<{ quizId?: string }>();
@@ -108,9 +109,15 @@ export const GameControl = () => {
 
         finishingRef.current = true;
         finishQuizAttempt(attemptId, {
-            onSuccess: () => {
+            onSuccess: (result) => {
                 stop();
-                router.replace('/quiz/completion_waiting_room');
+                router.replace({
+                    pathname: "/quiz/completion_waiting_room",
+                    params: {
+                        gameResult: JSON.stringify(result),
+                        isRoom: "false",
+                    }
+                });
             },
             onError: () => {
                 finishingRef.current = false;
@@ -186,29 +193,25 @@ export const GameControl = () => {
         setPendingAnswerCount(inFlightAnswersRef.current.size);
         markNavigationPending({ index: questionIndex, selectedOptionIds });
 
-        // if (shouldAdvance && !isLastQuestion) {
-        //     pagerRef.current?.setPage(questionIndex + 1);
-        // }
-
         void submitAnswerAsync({
-                attemptId,
-                answer: { questionId, selectedOptionIds },
-            })
+            attemptId,
+            answer: { questionId, selectedOptionIds },
+        })
             .then(response => {
-                    updateNavigation({
-                        index: questionIndex,
-                        status: response.isCorrect ? 'correct' : 'incorrect',
-                    });
-                    inFlightAnswersRef.current.delete(questionIndex);
-                    setPendingAnswerCount(inFlightAnswersRef.current.size);
+                updateNavigation({
+                    index: questionIndex,
+                    status: response.isCorrect ? 'correct' : 'incorrect',
+                });
+                inFlightAnswersRef.current.delete(questionIndex);
+                setPendingAnswerCount(inFlightAnswersRef.current.size);
 
-                    const hasFailedAnswers =
-                        useQuizNavigationStore.getState().navigations.some(
-                            navigation => navigation.status === 'failed'
-                        );
-                    if (!hasFailedAnswers) setAnswerError(null);
-                    finishAfterSubmittedAnswers();
-                })
+                const hasFailedAnswers =
+                    useQuizNavigationStore.getState().navigations.some(
+                        navigation => navigation.status === 'failed'
+                    );
+                if (!hasFailedAnswers) setAnswerError(null);
+                finishAfterSubmittedAnswers();
+            })
             .catch(error => {
                 markNavigationFailed(questionIndex);
                 inFlightAnswersRef.current.delete(questionIndex);
@@ -261,6 +264,10 @@ export const GameControl = () => {
         }
     };
 
+    const quizQuestions = useMemo(() => {
+        return !startedQuiz?.randomize ? startedQuiz?.questions : shuffleArray(startedQuiz.questions)
+    }, [startedQuiz])
+
     if (!quizId || typeof quizId !== 'string') {
         return (
             <View className="h-full w-full items-center justify-center">
@@ -300,12 +307,15 @@ export const GameControl = () => {
         );
     }
 
+
+
     const finishErrorMessage = finishErrorDetails?.message;
     const difficulty = ({
         EASY: 'easy',
         MEDIUM: 'medium',
         HARD: 'hard',
     } as const)[startedQuiz.difficulty];
+
 
     return (
         <View className="h-full w-full px-4 pb-4">
@@ -340,7 +350,7 @@ export const GameControl = () => {
                 pageMargin={20}
                 scrollEnabled={false}
             >
-                {startedQuiz.questions.map((question, index) => (
+                {quizQuestions?.map((question, index) => (
                     <QuizOptionsSectionMemo
                         key={question.id}
                         questionIndex={index}

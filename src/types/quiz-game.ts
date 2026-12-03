@@ -50,7 +50,7 @@ export type SubmitAnswerResponse = {
 
 export type FinishQuizResponse = {
   attemptId: string;
-  status: "COMPLETED";
+  status: "COMPLETED" | "IN_PROGRESS" | "ABANDONED";
   score: number;
   correct: number;
   incorrect: number;
