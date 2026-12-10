@@ -60,7 +60,9 @@ export const UserSettingPopover = () => {
                 ref={sheetRef}
                 detents={["auto"]}
             >
-                <BottomSheetContent />
+                <BottomSheetContent 
+                    onClose={() => sheetRef.current?.dismiss()}
+                />
             </BottomSheet>
         </Fragment>
     )

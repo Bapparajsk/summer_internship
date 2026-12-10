@@ -3,12 +3,16 @@ import { View, Text } from 'react-native';
 import { Entypo, MaterialIcons } from '@expo/vector-icons';
 import { AvatarPreview } from './avatarPreview';
 import { getEmoji, PROFILE_EMOJIS, ProfileEmojiName } from '../../profile/emoji';
-import { useState } from 'react';
+import { FC, useState } from 'react';
 import { CloseButton } from '@/components/ui/button';
 import { useUser } from '@/hooks/queries/use-user';
 import { useUpdateUser } from '@/hooks/mutations/use-update-user';
 
-export const BottomSheetContent = () => {
+export type BottomSheetContentProps = {
+    onClose: () => void;
+}
+
+export const BottomSheetContent: FC<BottomSheetContentProps> = ({ onClose }) => {
     const { data: user, isLoading, isError } = useUser();
     const updateUser = useUpdateUser();
     const [selectedEmoji, setSelectedEmoji] = useState<ProfileEmojiName | null>(null);
@@ -23,7 +27,12 @@ export const BottomSheetContent = () => {
     };
 
     const handleSaveEmoji = () => {
-        if (!user || !hasChanges || !selectedEmoji || updateUser.isPending) return;
+        if(!hasChanges) {
+            onClose();
+            return;
+        }
+
+        if (!user || !selectedEmoji || updateUser.isPending) return;
 
         updateUser.mutate(
             { avatar: selectedEmoji },
@@ -34,7 +43,9 @@ export const BottomSheetContent = () => {
     };
 
     return (
-        <BottomSheet.Content>
+        <BottomSheet.Content 
+
+        >
             <BottomSheet.Header>
                 <View className="flex-row items-center justify-between">
                     <View>
@@ -47,7 +58,6 @@ export const BottomSheetContent = () => {
                     </View>
                     <CloseButton
                         isSaved={!hasChanges}
-                        isDisabled={!hasChanges || updateUser.isPending}
                         saveTitle={updateUser.isPending ? 'Saving...' : 'Change'}
                         icon={<Entypo name="emoji-happy" size={16} color={"#4ADE80"} />}
                         onPress={handleSaveEmoji}

@@ -6,7 +6,6 @@ import { SegmentedProgress } from '@/components/ui/progressBar';
 import { useEffect } from 'react';
 import { tick, useQuizTimerStore, useQuizNavigationStore } from '@/store/quiz';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -21,8 +20,6 @@ import { difficultyColors, DifficultyColorsType } from '@/utils/quiz/difficulty.
 
 
 const QuizTimer = () => {
-
-    const router = useRouter();
 
     const timeLeft = useQuizTimerStore(state => state.timeLeft);
 
@@ -63,12 +60,6 @@ const QuizTimer = () => {
             Haptics.notificationAsync(
                 Haptics.NotificationFeedbackType.Error
             );
-            // router.replace({
-            //     pathname: "/quiz_game/game_over" as any,
-            //     params: {
-            //         score: 8,
-            //     },
-            // });
         }
     }, [timeLeft]);
 
@@ -181,7 +172,6 @@ export const QuizGameHeader = ({ topic, icon, difficulty }: QuizGameHeaderProps)
 
             </View>
 
-            {/* <ProgressLine total={totalQuestions} current={totalAnswered} /> */}
             <View className='w-full h-1.5'>
                 <SegmentedProgress
                     primaryColor='#22D3EE'

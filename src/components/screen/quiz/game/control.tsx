@@ -343,8 +343,6 @@ export const GameControl = () => {
         );
     }
 
-
-
     const finishErrorMessage = finishErrorDetails?.message;
     const difficulty = ({
         EASY: 'easy',
