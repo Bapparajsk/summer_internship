@@ -53,6 +53,7 @@ export const GameControl = () => {
     );
 
     const timeLeft = useQuizTimerStore(state => state.timeLeft);
+    const isTimerRunning = useQuizTimerStore(state => state.isRunning);
     const [pendingAnswerCount, setPendingAnswerCount] = useState(0);
     const [answerError, setAnswerError] = useState<string | null>(null);
 
@@ -185,11 +186,9 @@ export const GameControl = () => {
     }, [finishAttempt]);
 
     useEffect(() => {
-        const timer = useQuizTimerStore.getState();
         if (
             timeLeft === 0 &&
-            timer.timeLeft === 0 &&
-            timer.isRunning &&
+            isTimerRunning &&
             pendingAnswerCount === 0 &&
             startedQuiz &&
             startedQuiz.questions.length > 0 &&
@@ -197,7 +196,14 @@ export const GameControl = () => {
         ) {
             finishAttempt();
         }
-    }, [finishAttempt, pendingAnswerCount, startResult?.attemptId, startedQuiz, timeLeft]);
+    }, [
+        finishAttempt,
+        isTimerRunning,
+        pendingAnswerCount,
+        startResult?.attemptId,
+        startedQuiz,
+        timeLeft,
+    ]);
 
     useEffect(() => () => stop(), []);
 

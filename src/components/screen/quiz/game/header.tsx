@@ -4,60 +4,86 @@ import { useShallow } from 'zustand/react/shallow';
 import { SegmentedProgress } from '@/components/ui/progressBar';
 
 import { useEffect } from 'react';
-import { tick, useQuizTimerStore, useQuizNavigationStore } from '@/store/quiz';
+import {
+    stop,
+    tick,
+    useQuizTimerStore,
+    useQuizNavigationStore,
+} from '@/store/quiz';
 import * as Haptics from 'expo-haptics';
 import Animated, {
+    cancelAnimation,
+    Easing,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
     withRepeat,
     withSequence,
-    withSpring,
+    withTiming,
 } from 'react-native-reanimated';
 import { cn } from 'heroui-native';
 import { getCommonIcon } from '@/components/lib/icon';
 import { QuizPowerUps } from '@/components/quiz';
 import { difficultyColors, DifficultyColorsType } from '@/utils/quiz/difficulty.config';
 
+const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
+        .toString()
+        .padStart(2, '0')}`;
+};
 
 const QuizTimer = () => {
-
-    const timeLeft = useQuizTimerStore(state => state.timeLeft);
-
-    const isRunning = useQuizTimerStore(
-        state => state.isRunning
+    const { timeLeft, isRunning } = useQuizTimerStore(
+        useShallow(state => ({
+            timeLeft: state.timeLeft,
+            isRunning: state.isRunning,
+        }))
     );
 
     const scale = useSharedValue(1);
+    const reduceMotion = useReducedMotion();
 
     const isWarning =
         timeLeft > 0 &&
         timeLeft <= 10;
 
     useEffect(() => {
-        if (!isWarning) {
-            scale.value = withSpring(1);
+        if (!isWarning || reduceMotion) {
+            cancelAnimation(scale);
+            scale.value = 1;
             return;
         }
 
         scale.value = withRepeat(
             withSequence(
-                withSpring(1.15),
-                withSpring(1)
+                withTiming(1.12, {
+                    duration: 450,
+                    easing: Easing.inOut(Easing.sin),
+                }),
+                withTiming(1, {
+                    duration: 450,
+                    easing: Easing.inOut(Easing.sin),
+                })
             ),
             -1,
             false
         );
-    }, [isWarning]);
+
+        return () => cancelAnimation(scale);
+    }, [isWarning, reduceMotion, scale]);
 
     useEffect(() => {
         if (timeLeft === 10) {
-            Haptics.impactAsync(
+            void Haptics.impactAsync(
                 Haptics.ImpactFeedbackStyle.Light
             );
         }
 
         if (timeLeft === 0) {
-            Haptics.notificationAsync(
+            void Haptics.notificationAsync(
                 Haptics.NotificationFeedbackType.Error
             );
         }
@@ -75,6 +101,12 @@ const QuizTimer = () => {
             clearInterval(timer);
     }, [isRunning]);
 
+    useEffect(() => {
+        if (isRunning && timeLeft === 0) {
+            stop();
+        }
+    }, [isRunning, timeLeft]);
+
     const animatedStyle =
         useAnimatedStyle(() => ({
             transform: [
@@ -84,22 +116,14 @@ const QuizTimer = () => {
             ],
         }));
 
-    const minutes =
-        Math.floor(timeLeft / 60);
-
-    const seconds =
-        timeLeft % 60;
-
-    const formatted =
-        `${minutes
-            .toString()
-            .padStart(2, '0')}:${seconds
-                .toString()
-                .padStart(2, '0')}`;
+    const formatted = formatTime(timeLeft);
 
     return (
         <Animated.View
             style={animatedStyle}
+            accessible
+            accessibilityRole="timer"
+            accessibilityLabel={`Time remaining ${formatted}`}
             className={cn("flex-row items-center rounded-full px-4 py-2 border", {
                 "border-rose-500/30 bg-rose-500/10": isWarning,
                 "border-cyan-500/20 bg-cyan-500/10": !isWarning,
