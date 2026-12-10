@@ -24,7 +24,7 @@ export function useFinishQuiz() {
         onSuccess: () => {
             // Refresh quiz-related data after the attempt is committed.
             queryClient.invalidateQueries({
-                queryKey: queryKeys.quiz_game.all,
+                queryKey: [queryKeys.quiz_game.all, queryKeys.activityKeys.weekly()],
             });
 
             // Also invalidate user progress/stats if those are cached.

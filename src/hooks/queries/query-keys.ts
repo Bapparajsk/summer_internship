@@ -28,4 +28,10 @@ export const queryKeys = {
         detail: (id: string) =>
             ["rooms", "detail", id] as const,
     },
+
+    activityKeys: {
+        all: ["activity"] as const,
+
+        weekly: () => [...queryKeys.activityKeys.all, "weekly"] as const,
+    },
 };
