@@ -80,7 +80,7 @@ export const ProgressHeader = ({
 
                 />
             </PressableFeedback>
-            <BottomSheet ref={sheetRef} detents={[0.9]}>
+            <BottomSheet ref={sheetRef} detents={["auto"]}>
                 <BottomSheet.Content>
                     <QuizActivityCalendar />
                 </BottomSheet.Content>

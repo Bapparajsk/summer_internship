@@ -1,70 +1,54 @@
-import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { Flame } from "lucide-react-native";
 import { Separator } from "heroui-native";
+
+import {
+    getDays,
+    formatDateKey,
+    formatMonthYear,
+} from "@/utils/date";
 
 type Activity = {
     date: string; // YYYY-MM-DD
     quizzes: number;
 };
 
-const activity: Activity[] = [
-    { date: "2026-10-03", quizzes: 1 },
-    { date: "2026-10-05", quizzes: 3 },
-    { date: "2026-10-08", quizzes: 1 },
-    { date: "2026-10-10", quizzes: 1 },
-    { date: "2026-10-12", quizzes: 4 },
-    { date: "2026-10-14", quizzes: 1 },
-    { date: "2026-10-15", quizzes: 3 },
-    { date: "2026-10-17", quizzes: 1 },
-    { date: "2026-10-19", quizzes: 1 },
-    { date: "2026-10-21", quizzes: 1 },
-    { date: "2026-10-22", quizzes: 2 },
-    { date: "2026-10-24", quizzes: 1 },
-    { date: "2026-10-26", quizzes: 1 },
-    { date: "2026-10-28", quizzes: 1 },
-    { date: "2026-10-30", quizzes: 1 },
+type Props = {
+    activity?: Activity[];
+};
+
+const EMPTY_ACTIVITY: Activity[] = [];
+
+const weekdays = [
+    "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN",
 ];
 
-const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+export const QuizActivityCalendar = ({
+    activity = EMPTY_ACTIVITY,
+}: Props) => {
+    const now = new Date();
 
-function getDays(year: number, month: number) {
-    const first = new Date(year, month, 1);
-    const total = new Date(year, month + 1, 0).getDate();
+    const year = now.getFullYear();
+    const month = now.getMonth();
 
-    // Monday = 0
-    const offset = (first.getDay() + 6) % 7;
+    const today = formatDateKey(now);
+    const monthKey = today.slice(0, 7);
 
-    return [
-        ...Array(offset).fill(null),
-        ...Array.from({ length: total }, (_, i) => i + 1),
-    ];
-}
+    const days = getDays(new Date(year, month, 1));
 
-export const QuizActivityCalendar = () => {
-    const year = 2026;
-    const month = 9; // October
+    const activityMap = new Map<string, number>();
 
-    const days = useMemo(
-        () => getDays(year, month),
-        [],
-    );
+    for (const item of activity) {
+        if (!item.date.startsWith(`${monthKey}-`)) continue;
 
-    const activityMap = useMemo(
-        () =>
-            new Map(
-                activity.map((item) => [
-                    item.date,
-                    item.quizzes,
-                ]),
-            ),
-        [],
-    );
+        activityMap.set(
+            item.date,
+            (activityMap.get(item.date) ?? 0) + item.quizzes,
+        );
+    }
 
-    const today = "2026-10-24";
-
-    const quizDays = activity.filter(
-        (item) => item.quizzes > 0,
+    const quizDays = Array.from(activityMap.values()).filter(
+        (quizzes) => quizzes > 0,
     ).length;
 
     return (
@@ -84,20 +68,20 @@ export const QuizActivityCalendar = () => {
                 <View className="flex-row items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1.5">
                     <View className="h-1.5 w-1.5 rounded-full bg-primary" />
 
-                    <Text className="font-poppins-medium leading-normal text-[9px] font-medium uppercase tracking-wider text-primary">
-                        October 2026
+                    <Text className="font-poppins-medium leading-normal text-[9px] uppercase tracking-wider text-primary">
+                        {formatMonthYear(now)}
                     </Text>
                 </View>
             </View>
 
-            <Separator className="my-2"/>
+            <Separator className="my-2" />
 
             {/* Weekdays */}
             <View className="mb-1 flex-row">
                 {weekdays.map((day) => (
                     <Text
                         key={day}
-                        className="flex-1 text-center font-poppins-medium text-[9px] font-semibold tracking-wider text-text-secondary"
+                        className="flex-1 text-center font-poppins-medium text-[9px] tracking-wider text-text-secondary"
                     >
                         {day}
                     </Text>
@@ -107,7 +91,7 @@ export const QuizActivityCalendar = () => {
             {/* Calendar */}
             <View className="flex-row flex-wrap">
                 {days.map((day, index) => {
-                    if (!day) {
+                    if (day === null) {
                         return (
                             <View
                                 key={`empty-${index}`}
@@ -116,34 +100,36 @@ export const QuizActivityCalendar = () => {
                         );
                     }
 
-                    const date = `${year}-${String(month + 1).padStart(
-                        2,
-                        "0",
-                    )}-${String(day).padStart(2, "0")}`;
+                    const dateKey = formatDateKey(
+                        new Date(year, month, day),
+                    );
 
-                    const quizzes = activityMap.get(date) ?? 0;
+                    const quizzes = activityMap.get(dateKey) ?? 0;
+
                     const completed = quizzes > 0;
-                    const isToday = date === today;
                     const multiple = quizzes > 1;
+                    const isToday = dateKey === today;
 
                     return (
                         <View
-                            key={date}
+                            key={dateKey}
                             className="mb-1.5 w-[14.285%] px-0.5"
                         >
                             <View
-                                className={`h-10 items-center justify-center rounded-[18px] border border-border ${completed
+                                className={`h-10 items-center justify-center rounded-[18px] border border-border ${
+                                    completed
                                         ? multiple
                                             ? "bg-primary/30"
                                             : "bg-primary/15"
                                         : "bg-surface-container/50"
-                                    }`}
+                                }`}
                             >
                                 <Text
-                                    className={`font-poppins-medium text-[10px] ${completed
+                                    className={`font-poppins-medium text-[10px] ${
+                                        completed
                                             ? "text-text-primary"
                                             : "text-text-secondary"
-                                        }`}
+                                    }`}
                                 >
                                     {day}
                                 </Text>
@@ -179,4 +165,4 @@ export const QuizActivityCalendar = () => {
             </View>
         </View>
     );
-}
+};

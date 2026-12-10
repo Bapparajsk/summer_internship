@@ -1,5 +1,5 @@
 import { Card, cn } from "heroui-native";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
     useAnimatedStyle,
@@ -80,7 +80,7 @@ const ActivityBar = ({
             </View>
 
             {/* Bar area */}
-            <View className="h-24 w-full justify-end rounded-full bg-surface-container">
+            <View className="h-24 w-full justify-end rounded-t-2xl bg-surface-container">
                 <AnimatedPressable
                     style={[
                         animatedStyle,
@@ -91,7 +91,7 @@ const ActivityBar = ({
                     onPress={onPress}
                     onPressIn={handlePressIn}
                     onPressOut={handlePressOut}
-                    className={cn("w-full rounded-full", {
+                    className={cn("w-full rounded-t-2xl", {
                         "bg-success": today,
                         "bg-primary": !today
                     })}
