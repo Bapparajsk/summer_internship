@@ -10,7 +10,7 @@ import { Skeleton } from 'heroui-native';
 import { AcademicInformation } from './academicInformation';
 import { UserDescription } from './userDescription';
 import { MaterialIcons } from '@expo/vector-icons';
-import type { UserQueryState } from '@/types/user';
+import type { Status, UserQueryState } from '@/types/user';
 import { useUser as useClerkUser } from '@clerk/expo';
 
 const ProfileStatusBadge = ({ user, isLoading, isError }: UserQueryState) => {
@@ -28,7 +28,9 @@ const ProfileStatusBadge = ({ user, isLoading, isError }: UserQueryState) => {
         );
     }
 
-    const config = statusConfig[user.status];
+    const status: Status = "Excellent";
+
+    const config = statusConfig[status];
     const { Icon, name } = getCommonIcon(config?.icon ?? "minus-circle");
 
     return (
@@ -74,7 +76,8 @@ const ProfileStatusBadge = ({ user, isLoading, isError }: UserQueryState) => {
                     className="text-[9px] font-poppins-semibold uppercase"
                     style={{ color: config.text }}
                 >
-                    {user.status}
+                    {/* {user.status} */}
+                    {status}
                 </Text>
             </View>
         </View>

@@ -25,14 +25,20 @@ import { Dialog } from 'heroui-native';
 import { Button } from '@/components/ui/button';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { shuffleArray } from '@/utils/quiz/shuffleArray';
-import { RoomInfoHeaderProps } from '../waitingRoom';
+import type { RoomInfoHeaderProps } from '../waitingRoom';
 
-type LocalSearchParams = Partial<RoomInfoHeaderProps> & {
-    quizId?: string
-}
+type LocalSearchParams = {
+    quizId?: string;
+    title?: string;
+    chapter?: string;
+    questionCount?: string;
+    durationMinutes?: string;
+    difficulty?: RoomInfoHeaderProps['difficulty'];
+    isRoom?: 'true' | 'false';
+};
 
 export const GameControl = () => {
-    const { quizId, title, chapter, questionCount, durationMinutes, difficulty: gameDifficulty } = useLocalSearchParams() as LocalSearchParams;
+    const { quizId, title, chapter, questionCount, durationMinutes, difficulty: gameDifficulty, isRoom } = useLocalSearchParams() as LocalSearchParams;
 
     const router = useRouter();
 
@@ -72,7 +78,10 @@ export const GameControl = () => {
     } = useFinishQuiz();
     const startedQuiz: StartedQuiz | undefined = startResult?.quiz;
 
-    const redirectToCompletionScreen = useCallback((result: FinishQuizResponse) => {
+    const redirectToCompletionScreen = useCallback((
+        result: FinishQuizResponse,
+        elapsedDurationSeconds: number
+    ) => {
         router.replace({
             pathname: "/quiz/completion_waiting_room",
             params: {
@@ -81,14 +90,15 @@ export const GameControl = () => {
                     quizId,
                     title,
                     chapter,
-                    questionCount,
-                    durationMinutes,
-                    gameDifficulty
+                    questionCount: Number(questionCount),
+                    durationMinutes: Number(durationMinutes),
+                    difficulty: gameDifficulty,
+                    elapsedDurationSeconds,
                 }),
-                isRoom: "false",
+                isRoom: isRoom ?? "false",
             }
         });
-    }, [chapter, durationMinutes, gameDifficulty, questionCount, quizId, router, title]);
+    }, [chapter, durationMinutes, gameDifficulty, isRoom, questionCount, quizId, router, title]);
 
     const requestQuizStart = useCallback(() => {
         if (!quizId || requestedQuizRef.current) return;
@@ -127,6 +137,7 @@ export const GameControl = () => {
         const attemptId = startResult?.attemptId;
         if (
             !attemptId ||
+            !startedQuiz ||
             initializedAttemptRef.current !== attemptId ||
             finishingRef.current
         ) {
@@ -136,14 +147,19 @@ export const GameControl = () => {
         finishingRef.current = true;
         finishQuizAttempt(attemptId, {
             onSuccess: (result) => {
-                redirectToCompletionScreen(result);
+                const elapsedDurationSeconds = Math.max(
+                    0,
+                    startedQuiz.duration * 60 -
+                        useQuizTimerStore.getState().timeLeft
+                );
+                redirectToCompletionScreen(result, elapsedDurationSeconds);
                 stop();
             },
             onError: () => {
                 finishingRef.current = false;
             },
         });
-    }, [finishQuizAttempt, redirectToCompletionScreen, startResult]);
+    }, [finishQuizAttempt, redirectToCompletionScreen, startResult, startedQuiz]);
 
     const finishAfterSubmittedAnswers = useCallback(() => {
         if (

@@ -112,7 +112,7 @@ export const ProfileQuizExplorerCard = () => {
 
                     <View className="flex-1 items-center py-2.5">
                         <Text className="font-poppins-semibold text-lg tracking-tight text-primary">
-                            {accuracy}%
+                            {accuracy.toFixed(2)}%
                         </Text>
                         <Text className="font-poppins-semibold text-[8px] text-text-tertiary">
                             AVERAGE ACCURACY

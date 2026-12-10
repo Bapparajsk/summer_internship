@@ -1,7 +1,8 @@
-import { View, Text, Pressable } from 'react-native'
-import { SkeletonGroup } from 'heroui-native'
+import { View, Text } from 'react-native'
+import { PressableFeedback, SkeletonGroup } from 'heroui-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import type { UserQueryState } from '@/types/user'
+import { Link } from 'expo-router'
 
 export const UserDescription = ({ user, isLoading, isError }: UserQueryState) => {
     const description = user?.description?.trim();
@@ -39,11 +40,13 @@ export const UserDescription = ({ user, isLoading, isError }: UserQueryState) =>
 
     if (!description) {
         return (
-            <Pressable className='mt-3 self-start'>
-                <Text className='text-xs font-poppins-medium text-primary'>
-                    + Add description
-                </Text>
-            </Pressable>
+            <Link href={"/setting/edit_profile"} asChild>
+                <PressableFeedback className='mt-3 self-start'>
+                    <Text className='text-xs font-poppins-medium text-primary'>
+                        + Add description
+                    </Text>
+                </PressableFeedback>
+            </Link>
         )
     }
 

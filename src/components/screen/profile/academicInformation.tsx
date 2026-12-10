@@ -1,11 +1,10 @@
 import { Text, View } from 'react-native'
 import { PressableFeedback, SkeletonGroup } from 'heroui-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import type { UserQueryState } from '@/types/user';
 
 export const AcademicInformation = ({ user, isLoading, isError }: UserQueryState) => {
-    const router = useRouter();
 
     return (
         <View className='h-8'>
@@ -26,14 +25,15 @@ export const AcademicInformation = ({ user, isLoading, isError }: UserQueryState
                     Academic information unavailable
                 </Text>
             ) : !user.academic_information ? (
-                <PressableFeedback
-                    className="h-8 self-start justify-center"
-                    onPress={() => router.push('/setting/edit_profile')}
-                >
-                    <Text className="font-poppins-medium text-xs text-primary">
-                        + Add academic information
-                    </Text>
-                </PressableFeedback>
+                <Link asChild href={"/setting/edit_profile"}>
+                    <PressableFeedback
+                        className="h-8 self-start justify-center"
+                    >
+                        <Text className="font-poppins-medium text-xs text-primary">
+                            + Add academic information
+                        </Text>
+                    </PressableFeedback>
+                </Link>
             ) : (
                 <SkeletonGroup isLoading={false}>
                     <SkeletonGroup.Item

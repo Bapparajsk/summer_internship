@@ -10,8 +10,9 @@ type PerformanceCardProps = {
     correct: number;
     incorrect: number;
     duration: string;
-    xp: number;
+    xp?: number;
     isProvisional?: boolean;
+    accuracy?: number;
 };
 
 function MetricItem({
@@ -19,13 +20,11 @@ function MetricItem({
     label,
     value,
     color,
-    caption,
 }: {
     icon: React.ReactNode;
     label: string;
     value: string;
     color: string;
-    caption: string;
 }) {
     return (
         <View className="flex-1 rounded-xl bg-surface-container p-2.5 gap-1.5 border border-border">
@@ -54,10 +53,11 @@ export function PerformanceCard({
     duration,
     xp,
     isProvisional = true,
+    accuracy: reportedAccuracy,
 }: PerformanceCardProps) {
-    const accuracy = totalQuestions > 0
+    const accuracy = reportedAccuracy ?? (totalQuestions > 0
         ? Math.round((correct / totalQuestions) * 100)
-        : 0;
+        : 0);
 
     return (
         <View className="rounded-[36px] border border-border bg-white/3 p-3 gap-2">
@@ -91,21 +91,20 @@ export function PerformanceCard({
                             FINAL SCORE
                         </Text>
 
-                        <View className="flex-row items-baseline gap-1">
+                        <View className="flex-row items-baseline">
                             <Text className="font-poppins-semibold text-[34px] leading-10 text-text-primary">
                                 {score}
-                            </Text>
-                            <Text className="font-poppins-light text-[13px] text-text-secondary">
-                                / {totalQuestions}
                             </Text>
                         </View>
                     </View>
 
-                    <View className="rounded-lg bg-success-soft px-2 py-1">
-                        <Text className="font-poppins-semibold text-[11px] text-success">
-                            +{xp} XP
-                        </Text>
-                    </View>
+                    {xp !== undefined && (
+                        <View className="rounded-lg bg-success-soft px-2 py-1">
+                            <Text className="font-poppins-semibold text-[11px] text-success">
+                                +{xp} XP
+                            </Text>
+                        </View>
+                    )}
                 </View>
 
                 <View className="h-1.5 overflow-hidden">
@@ -132,7 +131,6 @@ export function PerformanceCard({
                     label="Correct"
                     value={String(correct)}
                     color="#4ADE80"
-                    caption="Questions"
                 />
 
                 <MetricItem
@@ -140,7 +138,6 @@ export function PerformanceCard({
                     label="Incorrect"
                     value={String(incorrect)}
                     color="#F87171"
-                    caption="Questions"
                 />
 
                 <MetricItem
@@ -148,7 +145,6 @@ export function PerformanceCard({
                     label="Time"
                     value={duration}
                     color="#FFFFFF"
-                    caption="Duration"
                 />
             </View>
 
