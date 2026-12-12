@@ -192,6 +192,7 @@ export const GameControl = () => {
             startedQuiz.questions.length > 0 &&
             initializedAttemptRef.current === startResult?.attemptId
         ) {
+            finishRequestedRef.current = true;
             finishOnTimeoutRef.current = true;
             finishAfterSubmittedAnswers();
         }
