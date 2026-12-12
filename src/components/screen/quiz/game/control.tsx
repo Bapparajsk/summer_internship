@@ -386,13 +386,20 @@ export const GameControl = () => {
                 scrollEnabled={false}
             >
                 {quizQuestions?.map((question, index) => (
-                    <QuizOptionsSectionMemo
+                    <View
                         key={question.id}
-                        questionIndex={index}
-                        quiz={question}
-                        gameId={`quiz-${startedQuiz.id}-${index}`}
-                        onSubmitAnswer={submitOptionAnswer}
-                    />
+                        style={{ flex: 1 }}
+                        collapsable={false}
+                    >
+                        {Math.abs(index - currentQuestionIndex) <= 1 && (
+                            <QuizOptionsSectionMemo
+                                questionIndex={index}
+                                quiz={question}
+                                gameId={`quiz-${startedQuiz.id}-${index}`}
+                                onSubmitAnswer={submitOptionAnswer}
+                            />
+                        )}
+                    </View>
                 ))}
             </PagerView>
 
