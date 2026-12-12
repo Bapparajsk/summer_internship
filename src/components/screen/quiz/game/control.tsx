@@ -53,8 +53,6 @@ export const GameControl = () => {
     );
 
     const timeLeft = useQuizTimerStore(state => state.timeLeft);
-    const isTimerRunning = useQuizTimerStore(state => state.isRunning);
-    const [pendingAnswerCount, setPendingAnswerCount] = useState(0);
     const [answerError, setAnswerError] = useState<string | null>(null);
 
     const pagerRef = useRef<PagerView>(null);
@@ -62,6 +60,7 @@ export const GameControl = () => {
     const initializedAttemptRef = useRef<string | null>(null);
     const finishingRef = useRef(false);
     const finishRequestedRef = useRef(false);
+    const finishOnTimeoutRef = useRef(false);
     const inFlightAnswersRef = useRef(new Set<number>());
 
     const {
@@ -125,6 +124,7 @@ export const GameControl = () => {
 
         const { attemptId, quiz } = startResult;
         initializedAttemptRef.current = attemptId;
+        finishOnTimeoutRef.current = false;
         setDefaultNavigations(quiz.questions.length);
         if (quiz.questions.length > 0) {
             reset(quiz.duration * 60);
@@ -180,7 +180,7 @@ export const GameControl = () => {
                     navigation.status === 'incorrect'
             );
 
-        if (allAnswersSubmitted) {
+        if (finishOnTimeoutRef.current || allAnswersSubmitted) {
             finishAttempt();
         }
     }, [finishAttempt]);
@@ -188,18 +188,15 @@ export const GameControl = () => {
     useEffect(() => {
         if (
             timeLeft === 0 &&
-            isTimerRunning &&
-            pendingAnswerCount === 0 &&
             startedQuiz &&
             startedQuiz.questions.length > 0 &&
             initializedAttemptRef.current === startResult?.attemptId
         ) {
-            finishAttempt();
+            finishOnTimeoutRef.current = true;
+            finishAfterSubmittedAnswers();
         }
     }, [
-        finishAttempt,
-        isTimerRunning,
-        pendingAnswerCount,
+        finishAfterSubmittedAnswers,
         startResult?.attemptId,
         startedQuiz,
         timeLeft,
@@ -232,7 +229,6 @@ export const GameControl = () => {
         }
 
         inFlightAnswersRef.current.add(questionIndex);
-        setPendingAnswerCount(inFlightAnswersRef.current.size);
         markNavigationPending({ index: questionIndex, selectedOptionIds });
 
         void submitAnswerAsync({
@@ -245,7 +241,6 @@ export const GameControl = () => {
                     status: response.isCorrect ? 'correct' : 'incorrect',
                 });
                 inFlightAnswersRef.current.delete(questionIndex);
-                setPendingAnswerCount(inFlightAnswersRef.current.size);
 
                 const hasFailedAnswers =
                     useQuizNavigationStore.getState().navigations.some(
@@ -257,12 +252,12 @@ export const GameControl = () => {
             .catch(error => {
                 markNavigationFailed(questionIndex);
                 inFlightAnswersRef.current.delete(questionIndex);
-                setPendingAnswerCount(inFlightAnswersRef.current.size);
                 setAnswerError(
                     error instanceof Error
                         ? error.message
                         : 'Unable to submit your answer. Please retry.'
                 );
+                finishAfterSubmittedAnswers();
             });
         return true;
     }, [finishAfterSubmittedAnswers, startResult, startedQuiz, submitAnswerAsync]);
