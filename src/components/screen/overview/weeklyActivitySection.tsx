@@ -1,5 +1,5 @@
-import { Card, cn } from "heroui-native";
-import { useState } from "react";
+import { Card, cn, Skeleton } from "heroui-native";
+import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
     useAnimatedStyle,
@@ -7,24 +7,30 @@ import Animated, {
     withSpring,
 } from "react-native-reanimated";
 
+import { useWeeklyActivity } from "@/hooks/queries/use-weekly-activity";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const activity = [
-    { day: "M", value: 12 },
-    { day: "T", value: 18 },
-    { day: "W", value: 8 },
-    { day: "T", value: 22, peak: true },
-    { day: "F", value: 15 },
-    { day: "S", value: 5 },
-    { day: "S", value: 7, today: true },
-];
+const getLocalDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-const MAX_VALUE = Math.max(...activity.map((item) => item.value));
+    return `${year}-${month}-${day}`;
+};
+
+const getDayLabel = (date: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+
+    return new Date(year, month - 1, day)
+        .toLocaleDateString("en-US", { weekday: "short" })
+        .charAt(0);
+};
 
 interface ActivityBarProps {
     day: string;
     value: number;
+    maxValue: number;
     peak?: boolean;
     today?: boolean;
     selected: boolean;
@@ -34,6 +40,7 @@ interface ActivityBarProps {
 const ActivityBar = ({
     day,
     value,
+    maxValue,
     peak,
     today,
     selected,
@@ -59,7 +66,7 @@ const ActivityBar = ({
         transform: [{ scaleY: scale.value }],
     }));
 
-    const percentage = (value / MAX_VALUE) * 100;
+    const percentage = (value / Math.max(maxValue, 1)) * 100;
 
     return (
         <View className="flex-1 items-center">
@@ -67,10 +74,11 @@ const ActivityBar = ({
             <View className="h-5 items-center justify-center">
                 {selected && (
                     <Text
-                        className={cn("font-poppins-medium text-[10px]",
+                        className={cn(
+                            "font-poppins-medium text-[10px]",
                             {
                                 "text-primary": peak,
-                                "text-text-secondary": !peak
+                                "text-text-secondary": !peak,
                             }
                         )}
                     >
@@ -80,47 +88,86 @@ const ActivityBar = ({
             </View>
 
             {/* Bar area */}
-            <View className="h-24 w-full justify-end rounded-t-2xl bg-surface-container">
-                <AnimatedPressable
-                    style={[
-                        animatedStyle,
-                        {
-                            height: `${percentage}%`,
-                        },
-                    ]}
-                    onPress={onPress}
-                    onPressIn={handlePressIn}
-                    onPressOut={handlePressOut}
+            <AnimatedPressable
+                onPress={onPress}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                style={animatedStyle}
+                className="h-24 w-full justify-end rounded-t-2xl bg-surface-container"
+            >
+                <View
+                    style={{
+                        height: `${percentage}%`,
+                    }}
                     className={cn("w-full rounded-t-2xl", {
                         "bg-success": today,
-                        "bg-primary": !today
+                        "bg-primary": !today,
                     })}
                 />
-            </View>
+            </AnimatedPressable>
 
             {/* Day */}
             <View className="mt-1.5 items-center">
                 <Text
-                    className={cn("font-poppins-semibold text-[10px]",
+                    className={cn(
+                        "font-poppins-semibold text-[10px]",
                         {
                             "text-primary": today || selected,
-                            "text-text-tertiary": !(today || selected)
-                        })}
+                            "text-text-tertiary": !(today || selected),
+                        }
+                    )}
                 >
                     {day}
                 </Text>
             </View>
         </View>
     );
-}
+};
 
 export const WeeklyActivity = () => {
-    const [selectedDay, setSelectedDay] = useState<number | null>(3);
+    const {
+        data: weeklyActivity,
+        isLoading,
+        isError,
+        refetch,
+    } = useWeeklyActivity();
 
-    const total = activity.reduce(
-        (sum, item) => sum + item.value,
-        0,
+    const [selectedDay, setSelectedDay] = useState<string | null>(
+        null
     );
+
+    const today = getLocalDate(new Date());
+
+    const { activity, total, maxValue } = useMemo(() => {
+        const days = weeklyActivity ?? [];
+
+        const maxValue = Math.max(
+            0,
+            ...days.map((item) => item.count)
+        );
+
+        return {
+            activity: days.map((item) => ({
+                date: item.date,
+                day: getDayLabel(item.date),
+                value: item.count,
+                peak: item.count > 0 && item.count === maxValue,
+                today: item.date === today,
+            })).reverse(),
+
+            total: days.reduce(
+                (sum, item) => sum + item.count,
+                0
+            ),
+
+            maxValue,
+        };
+    }, [weeklyActivity, today]);
+
+    const activeDay =
+        selectedDay ??
+        activity.find((item) => item.today)?.date ??
+        activity[activity.length - 1]?.date;
 
     return (
         <Card className="rounded-[34px] border border-border bg-white/4">
@@ -137,29 +184,80 @@ export const WeeklyActivity = () => {
                         </Text>
                     </View>
 
-                    <View className="rounded-full bg-surface-container-high px-2.5 py-1">
-                        <Text className="font-poppins-semibold text-[10px] leading-normal text-primary">
-                            {total} questions
-                        </Text>
-                    </View>
+                    <Skeleton
+                        isLoading={isLoading}
+                        className="rounded-full"
+                    >
+                        <View className="rounded-full bg-surface-container-high px-2.5 py-1">
+                            <Text className="font-poppins-semibold text-[10px] leading-normal text-primary">
+                                {isError && !weeklyActivity
+                                    ? "—"
+                                    : `${total} quizzes`}
+                            </Text>
+                        </View>
+                    </Skeleton>
                 </View>
             </Card.Header>
+
             <Card.Body>
-                {/* Chart */}
-                <View className="flex-row items-end gap-2 pt-1">
-                    {activity.map((item, index) => (
-                        <ActivityBar
-                            key={`${item.day}-${index}`}
-                            day={item.day}
-                            value={item.value}
-                            peak={item.peak}
-                            today={item.today}
-                            selected={selectedDay === index}
-                            onPress={() => setSelectedDay(index)}
-                        />
-                    ))}
-                </View>
+                {isLoading ? (
+                    <WeeklyActivitySkeleton />
+                ) : isError && !weeklyActivity ? (
+                    <View className="h-36 items-center justify-center gap-2">
+                        <Text className="font-poppins-medium text-xs text-text-secondary">
+                            Unable to load activity
+                        </Text>
+
+                        <Pressable onPress={() => refetch()}>
+                            <Text className="font-poppins-semibold text-xs text-primary">
+                                Try again
+                            </Text>
+                        </Pressable>
+                    </View>
+                ) : (
+                    <View className="flex-row items-end gap-2 pt-1">
+                        {activity.map((item) => (
+                            <ActivityBar
+                                key={item.date}
+                                day={item.day}
+                                value={item.value}
+                                maxValue={maxValue}
+                                peak={item.peak}
+                                today={item.today}
+                                selected={activeDay === item.date}
+                                onPress={() =>
+                                    setSelectedDay(item.date)
+                                }
+                            />
+                        ))}
+                    </View>
+                )}
             </Card.Body>
         </Card>
     );
-}
+};
+
+const WeeklyActivitySkeleton = () => {
+    return (
+        <View className="flex-row items-end gap-2 pt-1">
+            {Array.from({ length: 7 }, (_, index) => (
+                <View
+                    key={index}
+                    className="flex-1 items-center"
+                >
+                    <View className="h-5" />
+
+                    <Skeleton
+                        isLoading
+                        className="h-24 w-full rounded-t-2xl"
+                    />
+
+                    <Skeleton
+                        isLoading
+                        className="mt-1.5 h-3.5 w-2 rounded-md"
+                    />
+                </View>
+            ))}
+        </View>
+    );
+};
