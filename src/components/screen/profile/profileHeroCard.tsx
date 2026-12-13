@@ -115,7 +115,7 @@ export const ProfileHeroCard = () => {
             </View>
 
             {/* setting popover */}
-            <UserSettingPopover />
+           {!isError && <UserSettingPopover />}
 
             {/* user description */}
             <UserDescription {...userQueryState} />
