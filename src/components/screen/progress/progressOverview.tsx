@@ -1,14 +1,15 @@
 import { getCommonIcon, IconName } from "@/components/lib/icon";
+import { useUser } from "@/hooks/queries/use-user";
 import { LinearGradient } from "expo-linear-gradient";
-import { Card, cn } from "heroui-native";
-import { Text, View } from "react-native";
+import { Card, cn, Skeleton } from "heroui-native";
+import { Pressable, Text, View } from "react-native";
 
 
 type StatCardProps = {
     icon: IconName;
     value: string;
     label: string;
-    meta: string;
+    meta?: string;
     valueClassName?: string;
     iconClassName?: string;
     iconColor?: string;
@@ -53,14 +54,14 @@ function StatCard({
                     />
                 </View>
 
-                <View className="max-w-17.5 rounded-full bg-surface-container-highest px-1.5 py-0.5">
+                {meta && <View className="max-w-17.5 rounded-full bg-surface-container-highest px-1.5 py-0.5">
                     <Text
                         numberOfLines={1}
                         className="font-poppins-medium text-[8px] leading-normal text-text-secondary"
                     >
                         {meta}
                     </Text>
-                </View>
+                </View>}
             </View>
 
             {/* Value */}
@@ -79,35 +80,81 @@ function StatCard({
     );
 }
 
-export const ProgressOverview = () => {
+function StatCardSkeleton() {
     return (
-        <View className="">
-            <View className="flex-row gap-2">
-                <StatCard
-                    icon={"check-all"}
-                    value="1,248"
-                    label="Solved"
-                    meta="+34 wk"
-                />
-
-                <StatCard
-                    icon={"target"}
-                    value="82%"
-                    label="Accuracy"
-                    meta="Top 12%"
-                    valueClassName="text-primary"
-                    iconClassName="bg-primary-soft"
-                />
-
-                <StatCard
-                    icon={"flame"}
-                    value="12d"
-                    label="Day streak"
-                    meta="Best: 18d"
-                    iconClassName="bg-warning-soft"
-                    iconColor="#FBBF24"
-                />
+        <Card className="rounded-xl flex-1 border border-border p-2">
+            <View className="flex-row items-center justify-between">
+                <Skeleton className="h-7 w-7 rounded-lg" />
+                <Skeleton className="h-3 w-12 rounded-full" />
             </View>
+            <View className="mt-2 gap-1">
+                <Skeleton className="h-4 w-14 rounded-full" />
+                <Skeleton className="h-2.5 w-10 rounded-full" />
+            </View>
+        </Card>
+    );
+}
+
+export const ProgressOverview = () => {
+
+    const { data: user, isLoading, isError, refetch } = useUser();
+    const quizExplorer = user?.quiz_explorer;
+    const solved = quizExplorer?.solved.toLocaleString() ?? "—";
+    const accuracy = quizExplorer
+        ? `${quizExplorer.accuracy.toFixed(2)}%`
+        : "—";
+
+    if (isLoading) {
+        return (
+            <View className="flex-row gap-2">
+                <StatCardSkeleton />
+                <StatCardSkeleton />
+                <StatCardSkeleton />
+            </View>
+        );
+    }
+
+    if (isError && !user) {
+        return (
+            <Card className="rounded-xl border border-border p-3">
+                <View className="min-h-14 items-center justify-center">
+                    <Text className="font-poppins-medium text-xs text-text-tertiary">
+                        Unable to load progress overview
+                    </Text>
+                    <Pressable className="mt-2" onPress={() => refetch()}>
+                        <Text className="font-poppins-semibold text-xs text-primary">
+                            Try again
+                        </Text>
+                    </Pressable>
+                </View>
+            </Card>
+        );
+    }
+
+    return (
+        <View className="flex-row gap-2">
+            <StatCard
+                icon={"check-all"}
+                value={solved}
+                label="Solved"
+            />
+
+            <StatCard
+                icon={"target"}
+                value={accuracy}
+                label="Accuracy"
+                valueClassName="text-primary"
+                iconClassName="bg-primary-soft"
+            />
+
+            <StatCard
+                icon={"flame"}
+                value={`${user?.achievement_stats?.streak ?? 0}d`}
+                label="Day streak"
+                meta={`Best: ${user?.achievement_stats?.longestStreak ?? 0}d`}
+                iconClassName="bg-warning-soft"
+                iconColor="#FBBF24"
+            />
         </View>
     );
 }

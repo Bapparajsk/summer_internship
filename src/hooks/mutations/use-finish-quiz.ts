@@ -21,13 +21,16 @@ export function useFinishQuiz() {
 
         retry: false,
 
-        onSuccess: () => {
+        onSuccess: async () => {
             // Refresh quiz-related data after the attempt is committed.
-            queryClient.invalidateQueries({
-                queryKey: [queryKeys.quiz_game.all, queryKeys.activityKeys.weekly()],
-            });
-
-            // Also invalidate user progress/stats if those are cached.
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.quiz_game.all,
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.activityKeys.weekly(),
+                }),
+            ]);
         },
     });
 }

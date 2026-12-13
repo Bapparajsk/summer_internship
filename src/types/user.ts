@@ -16,6 +16,7 @@ export type UserAchievementStats = {
     user_id: string;
 
     streak: number;
+    longestStreak: number;
     rank: string | null;
     achievements: number;
 

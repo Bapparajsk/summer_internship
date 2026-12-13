@@ -42,7 +42,7 @@ export function mapWeeklyActivityToChartData(data: WeeklyQuizActivityDay[]): Acc
   return data.map(({ date, count }) => ({
     label: formatActivityDate(date),
     value: count,
-  }));
+  })).reverse();
 }
 
 function formatActivityDate(date: string) {

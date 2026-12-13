@@ -132,8 +132,6 @@ export const WeeklyActivity = () => {
         refetch,
     } = useWeeklyActivity();
 
-    console.log(weeklyActivity);
-
     const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
     const today = getLocalDate(new Date());
