@@ -34,4 +34,8 @@ export const queryKeys = {
 
         weekly: () => [...queryKeys.activityKeys.all, "weekly"] as const,
     },
+
+    subjectProgress: {
+        all: ["subject-progress"] as const,
+    },
 };

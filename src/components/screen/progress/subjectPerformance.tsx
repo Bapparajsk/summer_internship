@@ -1,46 +1,8 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { SegmentedProgress } from "@/components/ui/progressBar";
-import { getCommonIcon, IconName } from "@/components/lib/icon";
-
-type Subject = {
-    id: string;
-    name: string;
-    score: number;
-    icon: IconName;
-};
-
-const subjects: Subject[] = [
-    {
-        id: "cpp",
-        name: "Modern C++",
-        score: 88,
-        icon: "cpp",
-    },
-    {
-        id: "dsa",
-        name: "Data Structures",
-        score: 76,
-        icon: "dsa",
-    },
-    {
-        id: "dbms",
-        name: "Databases",
-        score: 79,
-        icon: "dbms",
-    },
-    {
-        id: "algorithms",
-        name: "Algorithms",
-        score: 74,
-        icon: "networks",
-    },
-    {
-        id: "os",
-        name: "Operating Systems",
-        score: 65,
-        icon: "os",
-    },
-];
+import { getCommonIcon } from "@/components/lib/icon";
+import { useSubjectProgress } from "@/hooks/queries/use-subject-progress";
+import type { SubjectProgress } from "@/types/subject-progress";
 
 function getPerformanceColor(score: number) {
     if (score <= 40) {
@@ -77,12 +39,12 @@ function getPerformanceSoftColor(score: number) {
 function SubjectRow({
     subject,
 }: {
-    subject: Subject;
+    subject: SubjectProgress;
 }) {
-    const {Icon, name: iconName} = getCommonIcon(subject.icon);
+    const { Icon, name: iconName } = getCommonIcon(subject.icon ?? "exclamation");
 
-    const color = getPerformanceColor(subject.score);
-    const softColor = getPerformanceSoftColor(subject.score);
+    const color = subject.color ?? getPerformanceColor(subject.progress);
+    const softColor = getPerformanceSoftColor(subject.progress);
 
     return (
         <View className="gap-1.5">
@@ -107,7 +69,7 @@ function SubjectRow({
                         numberOfLines={1}
                         className="flex-1 font-poppins-medium text-xs text-text-primary"
                     >
-                        {subject.name}
+                        {subject.subject_name}
                     </Text>
                 </View>
 
@@ -115,14 +77,14 @@ function SubjectRow({
                     className="ml-3 font-poppins-medium text-[11px] leading-normal"
                     style={{ color }}
                 >
-                    {subject.score}%
+                    {subject.progress}%
                 </Text>
             </View>
 
             {/* Progress */}
             <View className="mt-1 h-1.5 overflow-hidden">
                 <SegmentedProgress
-                    progress={subject.score}
+                    progress={subject.progress}
                     primaryColor={color}
                 />
             </View>
@@ -131,6 +93,15 @@ function SubjectRow({
 }
 
 export const SubjectPerformance = () => {
+    const {
+        data: subjects,
+        isLoading,
+        isError,
+        refetch,
+    } = useSubjectProgress();
+
+    console.log(subjects?.data);
+
     return (
         <View className="rounded-[34px] border border-border bg-white/4 p-4 py-6">
             {/* Section header */}
@@ -147,19 +118,40 @@ export const SubjectPerformance = () => {
 
                 <View className="ml-3 rounded-full bg-surface-container-high px-2 py-1">
                     <Text className="font-poppins-medium text-[9px] leading-normal text-text-secondary">
-                        {subjects.length} Tracks
+                        {subjects?.data.length ?? 0} Tracks
                     </Text>
                 </View>
             </View>
 
             {/* Subjects */}
             <View className="gap-4">
-                {subjects.map((subject) => (
-                    <SubjectRow
-                        key={subject.id}
-                        subject={subject}
-                    />
-                ))}
+                {isLoading ? (
+                    <Text className="py-6 text-center font-poppins-medium text-xs text-text-tertiary">
+                        Loading subject performance...
+                    </Text>
+                ) : isError ? (
+                    <View className="items-center py-6">
+                        <Text className="font-poppins-medium text-xs text-text-tertiary">
+                            Unable to load subject performance
+                        </Text>
+                        <Pressable className="mt-2" onPress={() => refetch()}>
+                            <Text className="font-poppins-semibold text-xs text-primary">
+                                Try again
+                            </Text>
+                        </Pressable>
+                    </View>
+                ) : subjects?.data.length ? (
+                    subjects.data.map((subject) => (
+                        <SubjectRow
+                            key={subject.subject_id}
+                            subject={subject}
+                        />
+                    ))
+                ) : (
+                    <Text className="py-6 text-center font-poppins-medium text-xs text-text-tertiary">
+                        No subject performance available
+                    </Text>
+                )}
             </View>
         </View>
     );
