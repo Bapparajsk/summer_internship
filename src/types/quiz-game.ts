@@ -56,4 +56,6 @@ export type FinishQuizResponse = {
   incorrect: number;
   accuracy: number;
   answered: number;
+  totalQuestions: number;
+  notAttempted: number;
 };

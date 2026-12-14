@@ -18,6 +18,8 @@ type CompletionDetails = {
     title: string;
     chapter: string;
     questionCount: number;
+    totalQuestions: number;
+    notAttempted: number;
     durationMinutes: number;
     difficulty: QuizDifficulty;
     elapsedDurationSeconds?: number;
@@ -100,10 +102,10 @@ function isCompletionDetails(value: unknown): value is CompletionDetails {
         Number.isFinite(value.questionCount) &&
         typeof value.durationMinutes === "number" &&
         Number.isFinite(value.durationMinutes) &&
+        Number.isFinite(value.totalQuestions) &&
+        Number.isFinite(value.notAttempted) &&
         (value.difficulty === "EASY" || value.difficulty === "MEDIUM" || value.difficulty === "HARD") &&
-        (value.elapsedDurationSeconds === undefined ||
-            (typeof value.elapsedDurationSeconds === "number" &&
-                Number.isFinite(value.elapsedDurationSeconds)))
+        (value.elapsedDurationSeconds === undefined || (typeof value.elapsedDurationSeconds === "number" && Number.isFinite(value.elapsedDurationSeconds)))
     );
 }
 
@@ -124,7 +126,11 @@ function isFinishQuizResponse(value: unknown): value is FinishQuizResponse {
         typeof value.accuracy === "number" &&
         Number.isFinite(value.accuracy) &&
         typeof value.answered === "number" &&
-        Number.isFinite(value.answered)
+        Number.isFinite(value.answered) &&
+        typeof value.totalQuestions === "number" &&
+        Number.isFinite(value.totalQuestions) &&
+        typeof value.notAttempted === "number" &&
+        Number.isFinite(value.notAttempted)
     );
 }
 
@@ -185,7 +191,8 @@ export default function CompletionWaitingRoomScreen() {
             </View>
             <PerformanceCard
                 score={result.score}
-                totalQuestions={details.questionCount}
+                totalQuestions={details.totalQuestions}
+                notAttempted={details.notAttempted}
                 correct={result.correct}
                 incorrect={result.incorrect}
                 duration={formatDuration(details.elapsedDurationSeconds)}

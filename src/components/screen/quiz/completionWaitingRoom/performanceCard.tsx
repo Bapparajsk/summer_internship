@@ -7,6 +7,7 @@ import { SegmentedProgress } from "@/components/ui/progressBar";
 type PerformanceCardProps = {
     score: number;
     totalQuestions: number;
+    notAttempted: number;
     correct: number;
     incorrect: number;
     duration: string;
@@ -48,6 +49,7 @@ function MetricItem({
 export function PerformanceCard({
     score,
     totalQuestions,
+    notAttempted,
     correct,
     incorrect,
     duration,
@@ -55,9 +57,13 @@ export function PerformanceCard({
     isProvisional = true,
     accuracy: reportedAccuracy,
 }: PerformanceCardProps) {
-    const accuracy = reportedAccuracy ?? (totalQuestions > 0
-        ? Math.round((correct / totalQuestions) * 100)
-        : 0);
+    const accuracy = Number(
+        (reportedAccuracy ?? (
+            totalQuestions > 0
+                ? (correct / totalQuestions) * 100
+                : 0
+        )).toFixed(2)
+    );
 
     return (
         <View className="rounded-[36px] border border-border bg-white/3 p-3 gap-2">
@@ -109,7 +115,7 @@ export function PerformanceCard({
 
                 <View className="h-1.5 overflow-hidden">
                     {/* <Progress */}
-                    <SegmentedProgress 
+                    <SegmentedProgress
                         progress={accuracy}
                     />
                 </View>
@@ -125,27 +131,45 @@ export function PerformanceCard({
             </View>
 
             {/* Supporting metrics */}
-            <View className="flex-row gap-2">
-                <MetricItem
-                    icon={<Feather name="check-circle" size={13} color="#4ADE80" />}
-                    label="Correct"
-                    value={String(correct)}
-                    color="#4ADE80"
-                />
+            <View className="gap-2">
+                <View className="flex-row gap-2">
+                    <MetricItem
+                        icon={<Feather name="check-circle" size={13} color="#4ADE80" />}
+                        label="Correct"
+                        value={String(correct)}
+                        color="#4ADE80"
+                    />
 
-                <MetricItem
-                    icon={<Feather name="x-circle" size={13} color="#F87171" />}
-                    label="Incorrect"
-                    value={String(incorrect)}
-                    color="#F87171"
-                />
+                    <MetricItem
+                        icon={<Feather name="x-circle" size={13} color="#F87171" />}
+                        label="Incorrect"
+                        value={String(incorrect)}
+                        color="#F87171"
+                    />
 
-                <MetricItem
-                    icon={<MaterialCommunityIcons name="timer-outline" size={13} color="#5CC6E2" />}
-                    label="Time"
-                    value={duration}
-                    color="#FFFFFF"
-                />
+                    <MetricItem
+                        icon={<MaterialCommunityIcons name="timer-outline" size={13} color="#5CC6E2" />}
+                        label="Time"
+                        value={duration}
+                        color="#FFFFFF"
+                    />
+                </View>
+
+                <View className="flex-row gap-2">
+                    <MetricItem
+                        icon={<FontAwesome5 name="list-ul" size={12} color="#5CC6E2" />}
+                        label="Total Questions"
+                        value={String(totalQuestions)}
+                        color="#FFFFFF"
+                    />
+
+                    <MetricItem
+                        icon={<MaterialCommunityIcons name="minus-circle-outline" size={13} color="#FBBF24" />}
+                        label="Not Attempted"
+                        value={String(notAttempted)}
+                        color="#FBBF24"
+                    />
+                </View>
             </View>
 
             {/* Provisional status */}

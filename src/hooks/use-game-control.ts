@@ -100,6 +100,8 @@ export const useGameControl = () => {
                     title,
                     chapter,
                     questionCount: Number(questionCount),
+                    totalQuestions: result.totalQuestions,
+                    notAttempted: result.notAttempted,
                     durationMinutes: Number(durationMinutes),
                     difficulty: gameDifficulty,
                     elapsedDurationSeconds,
