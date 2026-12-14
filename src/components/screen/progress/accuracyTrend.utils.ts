@@ -24,7 +24,7 @@ export const PROGRESS_COLORS: Record<ProgressLevel, ProgressColors> = {
   },
   high: {
     line: "#7BE2FF",
-    area: "rgba(92, 198, 226, 0.24)",
+    area: "rgba(92, 198, 226, 0.54)",
     marker: "#7BE2FF",
   },
 };
@@ -57,10 +57,10 @@ function formatActivityDate(date: string) {
   });
 }
 
-export function getProgressLevel(progress: number): ProgressLevel {
-  if (progress <= 40) return "low";
-  if (progress <= 70) return "medium";
-  return "high";
+export function getProgressLevel(currentAccuracy: number, prevAccuracy: number): ProgressLevel {
+  if (currentAccuracy > prevAccuracy) return "high";
+  if (currentAccuracy < prevAccuracy) return "low";
+  return "medium";
 }
 
 export function getChange(data: AccuracyPoint[]) {

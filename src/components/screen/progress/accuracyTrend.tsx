@@ -38,10 +38,11 @@ export function AccuracyTrend({
     const safeData = useMemo(() => sanitizeData(chartData), [chartData]);
 
     const currentAccuracy = safeData.at(-1)?.value ?? 0;
+    const prevAccuracy = safeData.at(-2)?.value ?? 0;
 
     const change = getChange(safeData);
 
-    const progressLevel = getProgressLevel(currentAccuracy);
+    const progressLevel = getProgressLevel(currentAccuracy, prevAccuracy);
     const colors = PROGRESS_COLORS[progressLevel];
 
     if (isLoading) {
