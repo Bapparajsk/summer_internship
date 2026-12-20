@@ -1,6 +1,14 @@
 export type QuizDifficulty = "EASY" | "MEDIUM" | "HARD";
 export type QuizStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
+export type QuizSubject = {
+    id: string;
+    name: string;
+    slug: string,
+    icon?: string | null,
+    color?: string | null
+}
+
 export type QuizListItem = {
     id: string;
     title: string;
@@ -10,6 +18,7 @@ export type QuizListItem = {
     icon: string;
     duration: number;
     status: QuizStatus;
+    subject: QuizSubject;
     randomize: boolean,
     show_correct_answers: boolean,
     createdAt: string;

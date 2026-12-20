@@ -84,6 +84,7 @@ export const GameControl = () => {
                 topic={startedQuiz.chapter}
                 icon={startedQuiz.icon}
                 difficulty={difficulty}
+                subject={startedQuiz.subject}
             />
 
             {(answerError || finishError) && (

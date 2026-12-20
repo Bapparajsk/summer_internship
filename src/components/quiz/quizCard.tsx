@@ -1,5 +1,5 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { PressableFeedback } from "heroui-native";
+import { Chip, PressableFeedback } from "heroui-native";
 import { Text, View } from "react-native";
 import { QuizListItem } from "@/types/quiz";
 import { getCommonIcon } from "../lib/icon";
@@ -19,6 +19,9 @@ export function QuizCard({
     chapter,
     description,
     difficulty,
+    subject,
+    randomize,
+    show_correct_answers,
     icon,
     duration,
     _count,
@@ -31,7 +34,7 @@ export function QuizCard({
         <View className="relative mb-3 overflow-hidden rounded-[28px] border border-white/10 bg-white/4 p-3">
             <View className="flex-row items-center justify-between">
                 <View className="flex-1 flex-row items-center">
-                    <Icon name={iconName} size={16} color="#22D3EE" />
+                    <Icon name={iconName} size={20} color="#22D3EE" />
                     <Text
                         numberOfLines={2}
                         className="ml-1.5 flex-1 text-xs font-poppins-medium text-text-tertiary"
@@ -70,6 +73,38 @@ export function QuizCard({
                         {description}
                     </Text>
                 )}
+
+                <View className="mt-2 flex-row flex-wrap gap-1.5">
+                    <Chip
+                        size="sm"
+                        variant="soft"
+                        className="bg-primary/10"
+                    >
+                        <Chip.Label className="text-[9px] font-poppins-semibold leading-normal text-primary">
+                            {subject.name}
+                        </Chip.Label>
+                    </Chip>
+
+                    <Chip
+                        size="sm"
+                        variant="soft"
+                        className="bg-surface-container-high"
+                    >
+                        <Chip.Label className="text-[9px] font-poppins-medium leading-normal text-text-secondary">
+                            {randomize ? "Randomized" : "Fixed order"}
+                        </Chip.Label>
+                    </Chip>
+
+                    <Chip
+                        size="sm"
+                        variant="soft"
+                        className="bg-surface-container-high"
+                    >
+                        <Chip.Label className="text-[9px] font-poppins-medium leading-normal text-text-secondary">
+                            {show_correct_answers ? "Answers shown" : "Answers hidden"}
+                        </Chip.Label>
+                    </Chip>
+                </View>
             </View>
 
             <View className="mt-4 flex-row items-center justify-between">

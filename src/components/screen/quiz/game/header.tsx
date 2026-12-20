@@ -25,6 +25,7 @@ import { cn } from 'heroui-native';
 import { getCommonIcon } from '@/components/lib/icon';
 import { QuizPowerUps } from '@/components/quiz';
 import { difficultyColors, DifficultyColorsType } from '@/utils/quiz/difficulty.config';
+import { QuizSubject } from '@/types/quiz';
 
 const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -155,10 +156,11 @@ type QuizGameHeaderProps = {
     topic: string;
     icon: string
     difficulty: DifficultyColorsType
+    subject: QuizSubject
 };
 
 
-export const QuizGameHeader = ({ topic, icon, difficulty }: QuizGameHeaderProps) => {
+export const QuizGameHeader = ({ topic, icon, difficulty, subject }: QuizGameHeaderProps) => {
 
     const { totalAnswered, totalQuestions } = useQuizNavigationStore(
         useShallow((state) => ({
@@ -180,7 +182,7 @@ export const QuizGameHeader = ({ topic, icon, difficulty }: QuizGameHeaderProps)
                         Question
                     </Text>
                     <View className='flex-row items-center gap-x-1'>
-                        <Icon name={name} color={"#ffffff"} size={12}/>
+                        <Icon name={name} color={"#ffffff"} size={12} />
                         <Text
                             numberOfLines={2}
                             ellipsizeMode="tail"
@@ -210,20 +212,31 @@ export const QuizGameHeader = ({ topic, icon, difficulty }: QuizGameHeaderProps)
             </View>
 
             <View className="flex-row items-start justify-between mt-2">
-                <View 
-                    className="rounded-full bg-amber-500/10 px-3 py-1 border"
-                    style={{ 
-                        backgroundColor: config.bg,
-                        borderColor: config.border 
-                    }}
-                >
-                    <Text 
-                        className="text-[10px] leading-normal font-poppins-medium capitalize"
-                        style={{ color: config.text}}
+                <View className='flex-row items-center gap-x-1'>
+                    <View
+                        className="rounded-full bg-emerald-500/30 px-3 py-1 border border-emerald-500">
+                        <Text
+                            className="text-[10px] leading-normal font-poppins-semibold capitalize text-emerald-400"
+                        >
+                            {subject.name}
+                        </Text>
+                    </View>
+                    <View
+                        className="rounded-full bg-amber-500/10 px-3 py-1 border"
+                        style={{
+                            backgroundColor: config.bg,
+                            borderColor: config.border
+                        }}
                     >
-                        {difficulty}
-                    </Text>
+                        <Text
+                            className="text-[10px] leading-normal font-poppins-medium capitalize"
+                            style={{ color: config.text }}
+                        >
+                            {difficulty}
+                        </Text>
+                    </View>
                 </View>
+
                 <QuizPowerUps />
             </View>
         </View>

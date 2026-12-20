@@ -100,7 +100,7 @@ export const SubjectPerformance = () => {
         refetch,
     } = useSubjectProgress();
 
-    console.log(subjects?.data);
+    console.log(subjects);
 
     return (
         <View className="rounded-[34px] border border-border bg-white/4 p-4 py-6">

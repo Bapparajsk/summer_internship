@@ -1,3 +1,5 @@
+import { QuizSubject } from "./quiz";
+
 export type QuizOption = {
   id: string;
   text: string;
@@ -22,6 +24,7 @@ export type StartedQuiz = {
   difficulty: "EASY" | "MEDIUM" | "HARD";
   icon: string;
   duration: number;
+  subject: QuizSubject;
   randomize: boolean;
   show_correct_answers: boolean;
   questions: QuizQuestion[];
