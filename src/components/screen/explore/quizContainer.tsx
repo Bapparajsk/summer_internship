@@ -237,6 +237,7 @@ export const QuizContainer = () => {
                         </Tabs.Trigger>
                         <Tabs.Trigger value="room" className="w-1/2" disabled>
                             <Tabs.Label>
+                                {/* <Icon name="lock" size={12}/> */}
                                 <Text className="font-poppins-medium text-xs">
                                     Room
                                 </Text>

@@ -1,5 +1,5 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { Chip, PressableFeedback } from "heroui-native";
+import { Chip, cn, PressableFeedback } from "heroui-native";
 import { Text, View } from "react-native";
 import { QuizListItem } from "@/types/quiz";
 import { getCommonIcon } from "../lib/icon";
@@ -21,6 +21,7 @@ export function QuizCard({
     difficulty,
     subject,
     randomize,
+    point,
     show_correct_answers,
     isCompleted,
     icon,
@@ -84,7 +85,7 @@ export function QuizCard({
                             className="border border-success/50"
                         >
                             <View className="size-1.5 rounded-full bg-success" />
-                            <Chip.Label className="text-[9px] font-poppins-semibold leading-normal text-success">
+                            <Chip.Label className="text-[10px] font-poppins-semibold leading-normal text-success">
                                 Completed
                             </Chip.Label>
                         </Chip>
@@ -93,9 +94,19 @@ export function QuizCard({
                     <Chip
                         size="sm"
                         variant="soft"
+                        className={isCompleted ? "bg-surface-container-high" : "bg-primary/10"}
+                    >
+                        <Chip.Label className={cn("text-[10px] font-poppins-semibold leading-normal", isCompleted ? "text-text-secondary line-through" : "text-primary")}>
+                            Max {point} pts
+                        </Chip.Label>
+                    </Chip>
+
+                    <Chip
+                        size="sm"
+                        variant="soft"
                         className="bg-primary/10"
                     >
-                        <Chip.Label className="text-[9px] font-poppins-semibold leading-normal text-primary">
+                        <Chip.Label className="text-[10px] font-poppins-semibold leading-normal text-primary">
                             {subject.name}
                         </Chip.Label>
                     </Chip>
@@ -105,7 +116,7 @@ export function QuizCard({
                         variant="soft"
                         className="bg-surface-container-high"
                     >
-                        <Chip.Label className="text-[9px] font-poppins-medium leading-normal text-text-secondary">
+                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
                             {randomize ? "Randomized" : "Fixed order"}
                         </Chip.Label>
                     </Chip>
@@ -115,7 +126,7 @@ export function QuizCard({
                         variant="soft"
                         className="bg-surface-container-high"
                     >
-                        <Chip.Label className="text-[9px] font-poppins-medium leading-normal text-text-secondary">
+                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
                             {show_correct_answers ? "Answers shown" : "Answers hidden"}
                         </Chip.Label>
                     </Chip>
