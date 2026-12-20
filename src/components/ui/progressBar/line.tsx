@@ -30,7 +30,7 @@ export const SegmentedProgress = ({
         progressValue.value = withTiming(value, {
             duration,
         });
-    }, [value, duration]);
+    }, [value, duration, progressValue]);
 
     const progressStyle = useAnimatedStyle(() => ({
         width: `${progressValue.value}%`,
@@ -78,7 +78,7 @@ export const ProgressLine = ({
                 mass: 0.7,
             }
         );
-    }, [total, current]);
+    }, [total, current, progressWidth]);
 
     const progressStyle = useAnimatedStyle(() => ({
         width: `${progressWidth.value}%`,

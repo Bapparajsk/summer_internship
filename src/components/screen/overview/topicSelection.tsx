@@ -4,65 +4,64 @@ import { PressableFeedback } from "heroui-native/pressable-feedback";
 import { getCommonIcon, IconName } from "../../lib/icon";
 import { SectionHeader } from "../../header/sectionHeader";
 import { LinearGradient } from "expo-linear-gradient";
-import { ShimmerCard } from "@/components/ui/shimmerCard";
 
 export type Topic = {
     id: string;
     name: string;
     questions: number;
-    progress: number;
     iconName: IconName;
+    quiz: number;
 };
 
 const topics: Topic[] = [
     {
         id: "dsa",
         name: "DSA",
-        questions: 420,
-        progress: 82,
-        iconName: "dsa"
+        questions: 42,
+        iconName: "dsa",
+        quiz: 10,
     },
     {
         id: "cpp",
         name: "C++",
-        questions: 280,
-        progress: 64,
-        iconName: "cpp"
+        questions: 28,
+        iconName: "cpp",
+        quiz: 10,
     },
     {
         id: "java",
         name: "Java",
-        questions: 310,
-        progress: 48,
-        iconName: "java"
+        questions: 31,
+        iconName: "java",
+        quiz: 10,
     },
     {
         id: "python",
         name: "Python",
-        questions: 350,
-        progress: 72,
-        iconName: "python"
+        questions: 35,
+        iconName: "python",
+        quiz: 10,
     },
     {
         id: "os",
         name: "OS",
-        questions: 195,
-        progress: 35,
-        iconName: "os"
+        questions: 19,
+        iconName: "os",
+        quiz: 10,
     },
     {
         id: "dbms",
         name: "DBMS",
-        questions: 240,
-        progress: 56,
-        iconName: "dbms"
+        questions: 24,
+        iconName: "dbms",
+        quiz: 10,
     },
     {
         id: "networks",
         name: "Networks",
-        questions: 180,
-        progress: 28,
-        iconName: "networks"
+        questions: 18,
+        iconName: "networks",
+        quiz: 10,
     },
 ];
 
@@ -70,15 +69,19 @@ interface TopicCardProps {
     item: Topic;
 }
 
-const TopicCard = ({
-    item
-}: TopicCardProps) => {
+const TopicCard = ({ item }: TopicCardProps) => {
     const { Icon, name } = getCommonIcon(item.iconName);
 
 
+    const total = item.quiz + item.questions;
+
+    const progress = total > 0
+        ? Math.round((item.quiz / total) * 100)
+        : 0;
+
     return (
         <PressableFeedback
-            className={`mr-2 h-24 w-34 overflow-hidden rounded-[28px] p-3 border border-border bg-white/4`}
+            className="mr-2 h-28 w-40 overflow-hidden rounded-[28px] border border-border bg-white/4 p-3"
         >
             <PressableFeedback.Ripple
                 animation={{
@@ -88,9 +91,9 @@ const TopicCard = ({
                 }}
             />
             {/* Top */}
-            <View className="flex-row items-center gap-1">
+            <View className="flex-row items-center gap-2">
                 <View
-                    className={`size-9 relative items-center justify-center overflow-hidden rounded-full`}
+                    className="relative size-9 items-center justify-center overflow-hidden rounded-full"
                 >
                     {/* soft topleft to bottom right gradient primimua card */}
                     <LinearGradient
@@ -120,19 +123,30 @@ const TopicCard = ({
 
             {/* Bottom */}
             <View className="mt-auto">
+                <View className="mb-2 flex-row items-center">
+                    <View className="flex-1">
+                        <Text className="font-poppins-medium text-[9px] leading-normal text-text-tertiary">
+                            quizzes
+                        </Text>
+                        <Text className="font-poppins-semibold text-xs leading-normal text-primary">
+                            {item.quiz}
+                        </Text>
+                    </View>
 
-                <View className="flex-row items-center justify-between">
-                    <Text className="font-poppins-medium self-end text-[10px] text-text-tertiary">
-                        Questions
-                    </Text>
-                    <Text className="font-poppins-medium self-end text-[10px] text-text-tertiary">
-                        {item.questions}
-                    </Text>
+                    <View className="h-7 w-px bg-border" />
+
+                    <View className="flex-1 pl-3">
+                        <Text className="font-poppins-medium text-[9px] leading-normal text-text-tertiary">
+                            questions
+                        </Text>
+                        <Text className="font-poppins-semibold text-xs leading-normal text-[#E2785C]">
+                            {item.questions}
+                        </Text>
+                    </View>
                 </View>
 
-                {/* Progress */}
-                <View className="h-1 mt-0.5 overflow-hidden">
-                    <SegmentedProgress progress={item.progress} />
+                <View className="h-1 overflow-hidden">
+                    <SegmentedProgress progress={progress} secondaryColor="#E2785C" />
                 </View>
             </View>
         </PressableFeedback>
