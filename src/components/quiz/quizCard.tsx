@@ -22,6 +22,7 @@ export function QuizCard({
     subject,
     randomize,
     show_correct_answers,
+    isCompleted,
     icon,
     duration,
     _count,
@@ -75,6 +76,20 @@ export function QuizCard({
                 )}
 
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
+                    {isCompleted && (
+                        <Chip
+                            size="sm"
+                            variant="soft"
+                            color="success"
+                            className="border border-success/50"
+                        >
+                            <View className="size-1.5 rounded-full bg-success" />
+                            <Chip.Label className="text-[9px] font-poppins-semibold leading-normal text-success">
+                                Completed
+                            </Chip.Label>
+                        </Chip>
+                    )}
+
                     <Chip
                         size="sm"
                         variant="soft"
