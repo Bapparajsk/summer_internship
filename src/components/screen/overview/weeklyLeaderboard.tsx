@@ -159,7 +159,7 @@ export const WeeklyLeaderboard = () => {
             <Card className="rounded-[30px] border border-border bg-white/4">
                 <Card.Body className="gap-3">
                     {/* League header */}
-                    <View className="flex-row items-center j ustify-between border-b border-border-subtle pb-3">
+                    <View className="flex-row items-center justify-between border-b border-border-subtle pb-3">
                         <View className="flex-row items-center gap-1.5">
                             <View className="size-1.5 rounded-full bg-primary" />
 
