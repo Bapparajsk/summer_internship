@@ -23,9 +23,7 @@ export default function ProfileScreen() {
   return (
     <ScreenWrapper path="/(tab)/profile" onScroll={scrollHandler}>
       <ProfileHeroCard />
-
       <ProfileQuizExplorerCard />
-
       <UniversityInfoCard />
       <ActivityTimelineSection />
     </ScreenWrapper>

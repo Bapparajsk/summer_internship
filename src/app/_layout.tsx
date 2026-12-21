@@ -1,12 +1,10 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import {
   HeroUINativeProvider,
   HeroUINativeConfig,
   ToastProvider,
 } from "heroui-native";
-import type { JSX } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Uniwind } from "uniwind";
 import { ClerkProvider } from "@clerk/expo";
@@ -34,9 +32,7 @@ if (!publishableKey) {
 export default function RootLayout(): JSX.Element | null {
 
 
-  const [hydrated, setHydrated] = useState(
-    useOnboardingStore.persist.hasHydrated()
-  );
+  const [hydrated, setHydrated] = useState(useOnboardingStore.persist.hasHydrated());
 
   useEffect(() => {
     const unsubscribe =
