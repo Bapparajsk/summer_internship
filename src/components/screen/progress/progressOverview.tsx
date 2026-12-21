@@ -1,5 +1,6 @@
 import { getCommonIcon, IconName } from "@/components/lib/icon";
 import { useUser } from "@/hooks/queries/use-user";
+import { useAchievementStats } from "@/hooks/queries/use-achievement-stats";
 import { LinearGradient } from "expo-linear-gradient";
 import { Card, cn, Skeleton } from "heroui-native";
 import { Pressable, Text, View } from "react-native";
@@ -98,13 +99,18 @@ function StatCardSkeleton() {
 export const ProgressOverview = () => {
 
     const { data: user, isLoading, isError, refetch } = useUser();
+    const {
+        data: achievementStats,
+        isLoading: isAchievementStatsLoading,
+        isError: isAchievementStatsError,
+    } = useAchievementStats();
     const quizExplorer = user?.quiz_explorer;
     const solved = quizExplorer?.solved.toLocaleString() ?? "—";
     const accuracy = quizExplorer
         ? `${quizExplorer.accuracy.toFixed(2)}%`
         : "—";
 
-    if (isLoading) {
+    if (isLoading || isAchievementStatsLoading) {
         return (
             <View className="flex-row gap-2">
                 <StatCardSkeleton />
@@ -114,7 +120,7 @@ export const ProgressOverview = () => {
         );
     }
 
-    if (isError && !user) {
+    if ((isError && !user) || (isAchievementStatsError && !achievementStats)) {
         return (
             <Card className="rounded-xl border border-border p-3">
                 <View className="min-h-14 items-center justify-center">
@@ -149,9 +155,9 @@ export const ProgressOverview = () => {
 
             <StatCard
                 icon={"flame"}
-                value={`${user?.achievement_stats?.streak ?? 0}d`}
+                value={`${achievementStats?.streak ?? 0}d`}
                 label="Day streak"
-                meta={`Best: ${user?.achievement_stats?.longestStreak ?? 0}d`}
+                meta={`Best: ${achievementStats?.longestStreak ?? 0}d`}
                 iconClassName="bg-warning-soft"
                 iconColor="#FBBF24"
             />

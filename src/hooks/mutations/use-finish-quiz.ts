@@ -30,6 +30,9 @@ export function useFinishQuiz() {
                 queryClient.invalidateQueries({
                     queryKey: queryKeys.activityKeys.weekly(),
                 }),
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.user.achievementStats(),
+                })
             ]);
         },
     });

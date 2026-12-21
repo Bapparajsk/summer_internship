@@ -1,7 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { View, Text } from 'react-native'
 import { Skeleton } from 'heroui-native';
-import type { UserQueryState } from '@/types/user';
+import { useAchievementStats } from '@/hooks/queries/use-achievement-stats';
 
 const StatItem = ({
   icon,
@@ -37,14 +37,16 @@ const StatItem = ({
 }
 
 
-export const UserAchievements = ({ user, isLoading, isError }: UserQueryState) => {
+export const UserAchievements = () => {
+  const { data: stats, isLoading, isError } = useAchievementStats();
+
   if (isLoading) {
     return (
       <Skeleton className='w-full h-17 rounded-[22px]'/>
     )
   }
 
-  if (isError && !user) {
+  if (isError && !stats) {
     return (
       <View className="mt-3 h-17 items-center justify-center rounded-[22px] border border-white/5 bg-white/3">
         <Text className="text-[10px] font-poppins-medium text-text-tertiary">
@@ -54,7 +56,7 @@ export const UserAchievements = ({ user, isLoading, isError }: UserQueryState) =
     );
   }
 
-  if (!user) {
+  if (!stats) {
     return (
       <View className="mt-3 h-17 items-center justify-center rounded-[22px] border border-white/5 bg-white/3">
         <Text className="text-[10px] font-poppins-medium text-text-tertiary">
@@ -64,7 +66,6 @@ export const UserAchievements = ({ user, isLoading, isError }: UserQueryState) =
     );
   }
 
-  const stats = user?.achievement_stats;
   const streak = Number(stats?.streak);
   const achievements = Number(stats?.achievements);
   const rank = stats?.rank?.trim();

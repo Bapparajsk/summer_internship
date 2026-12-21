@@ -122,7 +122,7 @@ export const ProfileHeroCard = () => {
 
             {/* Stats */}
             <View className='mt-3'>
-                <UserAchievements {...userQueryState} />
+                <UserAchievements />
             </View>
 
             {isError && user ? (

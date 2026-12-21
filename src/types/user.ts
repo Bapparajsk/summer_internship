@@ -24,6 +24,14 @@ export type UserAchievementStats = {
     updatedAt: string;
 };
 
+export type AchievementStatsResponse =
+    | UserAchievementStats
+    | {
+        data?: UserAchievementStats;
+        achievement_stats?: UserAchievementStats;
+        achievementStats?: UserAchievementStats;
+    };
+
 export type CollegeInformation = {
     id: string;
     user_id: string;
@@ -71,7 +79,6 @@ export type User = {
 
     academic_information: AcademicInformation | null;
     college_information: CollegeInformation | null;
-    achievement_stats: UserAchievementStats | null;
     quiz_explorer: QuizExplorer | null;
 };
 
