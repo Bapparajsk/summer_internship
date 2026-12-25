@@ -29,6 +29,7 @@ import { ToastContainer, type ToastProps } from "../ui/toastContainer";
 import { Wrapper } from "./wrapper";
 import { AuthInput } from "./input";
 import { OtpWrapper } from "./otp-wrapper";
+import { getTimezone } from "@/utils/date";
 
 // ----------------------------------
 // Types
@@ -224,12 +225,15 @@ export const SignupForm = () => {
 
         const { firstName, lastName } = parseUserName(name);
 
+        const timezone = getTimezone();
+
         try {
             const result = await signUp.password({
                 firstName,
                 lastName,
                 emailAddress: normalizedEmail,
                 password,
+                unsafeMetadata: { timezone }
             });
 
             if (result.error) {

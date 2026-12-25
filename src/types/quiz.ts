@@ -40,3 +40,41 @@ export type QuizListResponse = {
     data: QuizListItem[];
     pagination: QuizPagination;
 };
+
+export type QuizHistoryStatus = "COMPLETED" | "IN_PROGRESS" | "ABANDONED";
+
+export type QuizHistoryItem = {
+    id?: string;
+    attemptId: string;
+    quizId?: string;
+    quiz?: Partial<QuizListItem>;
+    title?: string;
+    chapter?: string;
+    description?: string;
+    difficulty?: QuizDifficulty;
+    icon?: string;
+    duration?: number;
+    subject?: QuizSubject;
+    status: QuizHistoryStatus;
+    score: number;
+    correct: number;
+    incorrect: number;
+    accuracy: number;
+    answered: number;
+    totalQuestions: number;
+    notAttempted?: number;
+    isFirstAttempt?: boolean;
+    startedAt: string;
+    completedAt: string | null;
+};
+
+export type QuizHistoryPagination = {
+    limit: number;
+    hasNext: boolean;
+    nextCursor: string | null;
+};
+
+export type QuizHistoryResponse = {
+    data: QuizHistoryItem[];
+    pagination: QuizHistoryPagination;
+};

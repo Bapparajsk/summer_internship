@@ -20,7 +20,6 @@ type RecordValueType = {
     inactive: IconInfo
 }
 
-
 export const iconMap: Record<string, RecordValueType> = {
 
     overview: {

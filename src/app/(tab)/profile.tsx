@@ -3,7 +3,7 @@ import {
   ProfileHeroCard,
   UniversityInfoCard,
   ProfileQuizExplorerCard,
-  ActivityTimelineSection
+  QuizHistorySection
 } from '@/components/screen/profile';
 import { useScrollStore } from '@/store/scroll-store';
 import { useAnimatedScrollHandler } from 'react-native-reanimated';
@@ -25,7 +25,7 @@ export default function ProfileScreen() {
       <ProfileHeroCard />
       <ProfileQuizExplorerCard />
       <UniversityInfoCard />
-      <ActivityTimelineSection />
+      <QuizHistorySection />
     </ScreenWrapper>
   )
 }

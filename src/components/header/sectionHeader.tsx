@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { Href, Link } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { cn } from "heroui-native";
+import { PressableFeedback } from "heroui-native/pressable-feedback";
 import If from "../lib/if";
 
 export type SectionHeaderProps = {
@@ -14,6 +15,7 @@ export type SectionHeaderProps = {
     showRightText?: boolean;
     rightIcon?: React.ReactNode;
     className?: string;
+    onRightPress?: () => void;
 };
 
 const RightContent = ({ rightText, showRightIcon, rightIcon }: Pick<SectionHeaderProps, 'rightText' | 'showRightIcon' | 'rightIcon'>) => {
@@ -47,7 +49,8 @@ export const SectionHeader = ({
     showRightIcon = true,
     showRightText = true,
     rightIcon,
-    className
+    className,
+    onRightPress,
 }: SectionHeaderProps) => {
     const content = (
         <View className={cn("flex-row items-center justify-between", className)}>
@@ -84,11 +87,25 @@ export const SectionHeader = ({
                                 </Link>
                             </If.Then>
                             <If.Else>
-                                <RightContent
-                                    rightText={rightText}
-                                    showRightIcon={showRightIcon}
-                                    rightIcon={rightIcon}
-                                />
+                                {onRightPress ? (
+                                    <PressableFeedback
+                                        onPress={onRightPress}
+                                        className="rounded-lg"
+                                        hitSlop={8}
+                                    >
+                                        <RightContent
+                                            rightText={rightText}
+                                            showRightIcon={showRightIcon}
+                                            rightIcon={rightIcon}
+                                        />
+                                    </PressableFeedback>
+                                ) : (
+                                    <RightContent
+                                        rightText={rightText}
+                                        showRightIcon={showRightIcon}
+                                        rightIcon={rightIcon}
+                                    />
+                                )}
                             </If.Else>
                         </If>
 

@@ -28,3 +28,7 @@ export const getDays = (date: Date = new Date()): (number | null)[] => {
         ...Array.from({ length: total }, (_, i) => i + 1),
     ];
 };
+
+export const getTimezone = (): string => {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+};

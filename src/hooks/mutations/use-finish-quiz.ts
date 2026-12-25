@@ -32,7 +32,10 @@ export function useFinishQuiz() {
                 }),
                 queryClient.invalidateQueries({
                     queryKey: queryKeys.user.achievementStats(),
-                })
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.user.quizHistory(),
+                }),
             ]);
         },
     });
