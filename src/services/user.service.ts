@@ -33,7 +33,6 @@ export const userService = {
         const totalQuestions =
           item.totalQuestions ?? quiz._count?.questions ?? 0;
         const answered = item.answered ?? (item.correct ?? 0) + (item.incorrect ?? 0);
-
         return {
           attemptId: item.attemptId ?? item.id,
           quizId: item.quizId ?? quiz.id,
@@ -41,6 +40,7 @@ export const userService = {
           chapter: item.chapter ?? quiz.chapter,
           description: item.description ?? quiz.description,
           difficulty: item.difficulty ?? quiz.difficulty,
+          quizPoint: quiz.point ?? 0,
           icon: item.icon ?? quiz.icon,
           duration: item.duration ?? quiz.duration,
           subject: item.subject ?? quiz.subject,

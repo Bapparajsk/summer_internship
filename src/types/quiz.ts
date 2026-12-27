@@ -52,6 +52,7 @@ export type QuizHistoryItem = {
     chapter?: string;
     description?: string;
     difficulty?: QuizDifficulty;
+    quizPoint?: number;
     icon?: string;
     duration?: number;
     subject?: QuizSubject;

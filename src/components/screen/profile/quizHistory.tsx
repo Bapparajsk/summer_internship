@@ -1,6 +1,6 @@
 import { Fragment, useRef } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
-import { BottomSheet, Card, Chip, Skeleton, type BottomSheetRef } from "heroui-native";
+import { BottomSheet, Button, Card, Chip, Skeleton, type BottomSheetRef } from "heroui-native";
 import { MaterialIcons } from "@expo/vector-icons";
 
 import { useQuizHistory } from "@/hooks/queries/use-quiz-history";
@@ -48,6 +48,36 @@ function formatDateTime(value: string | null) {
     });
 }
 
+function formatElapsedDuration(startedAt: string, completedAt: string | null, maxDurationMinutes?: number) {
+    if (!completedAt) return null;
+
+    const started = new Date(startedAt);
+    const completed = new Date(completedAt);
+    if (Number.isNaN(started.getTime()) || Number.isNaN(completed.getTime())) return null;
+
+    const totalSeconds = Math.max(0, Math.floor((completed.getTime() - started.getTime()) / 1000));
+    const maxDurationSeconds =
+        typeof maxDurationMinutes === "number" && Number.isFinite(maxDurationMinutes)
+            ? Math.max(0, maxDurationMinutes * 60)
+            : null;
+
+    if (maxDurationSeconds !== null && totalSeconds > maxDurationSeconds) {
+        return `${maxDurationMinutes}m`;
+    }
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+    }
+    if (minutes > 0) {
+        return `${minutes}m ${seconds}s`;
+    }
+    return `${seconds}s`;
+}
+
 function QuizHistoryItemCard({ item }: { item: QuizHistoryItem }) {
     const difficulty = item.difficulty ?? "MEDIUM";
     const accuracy = Number.isFinite(item.accuracy) ? item.accuracy : 0;
@@ -55,6 +85,7 @@ function QuizHistoryItemCard({ item }: { item: QuizHistoryItem }) {
     const score = isRetake ? 0 : item.score;
     const notAttempted =
         item.notAttempted ?? Math.max(0, item.totalQuestions - item.answered);
+    const elapsedDuration = formatElapsedDuration(item.startedAt, item.completedAt, item.duration);
 
     return (
         <View className="mb-2 rounded-[26px] border border-border-subtle bg-surface-container-lowest/50 p-3">
@@ -121,7 +152,7 @@ function QuizHistoryItemCard({ item }: { item: QuizHistoryItem }) {
                     <FontAwesome6 name="bolt" size={9} color="#FACC15" />
                     {isRetake ? (
                         <Chip.Label className="font-poppins-semibold text-[9px] leading-normal text-warning line-through opacity-60">
-                            {item.score} XP
+                            {item.quizPoint ?? 0} XP
                         </Chip.Label>
                     ) : null}
                     <Chip.Label className="font-poppins-semibold text-[9px] leading-normal text-warning">
@@ -154,9 +185,18 @@ function QuizHistoryItemCard({ item }: { item: QuizHistoryItem }) {
                     </Chip.Label>
                 </Chip>
                 {item.duration ? (
-                    <Chip size="sm" variant="soft" className="bg-surface-container-high">
-                        <Chip.Label className="font-poppins-medium text-[9px] leading-normal text-text-secondary">
-                            {item.duration} min
+                    <Chip size="sm" variant="soft" className="border border-primary/20 bg-primary/10">
+                        <Octicons name="clock" size={9} color="#5CC6E2" />
+                        <Chip.Label className="font-poppins-semibold text-[9px] leading-normal text-primary">
+                            {item.duration} min quiz
+                        </Chip.Label>
+                    </Chip>
+                ) : null}
+                {elapsedDuration ? (
+                    <Chip size="sm" variant="soft" className="border border-primary/20 bg-primary/10">
+                        <Octicons name="stopwatch" size={9} color="#5CC6E2" />
+                        <Chip.Label className="font-poppins-semibold text-[9px] leading-normal text-primary">
+                            {elapsedDuration}
                         </Chip.Label>
                     </Chip>
                 ) : null}
@@ -246,6 +286,20 @@ export function QuizHistorySection() {
                             {previewHistory.map((item) => (
                                 <QuizHistoryItemCard key={item.attemptId} item={item} />
                             ))}
+                            {/* view all button */}
+                            {history.length > 3 ? (
+                                <Button
+                                    onPress={() => sheetRef.current?.present()}
+                                    variant="ghost"
+                                >
+                                    <Text
+                                        className="font-poppins-semibold text-xs text-primary"
+                                    >
+                                        View all attempts
+                                    </Text>
+                                </Button>
+
+                            ) : null}
                         </Card.Body>
                     </Card>
                 )}
@@ -253,7 +307,7 @@ export function QuizHistorySection() {
 
             <BottomSheet ref={sheetRef} detents={[0.95]}>
                 <BottomSheet.Content className="h-full">
-                    <View className="flex-row items-center justify-between px-4 py-3">
+                    <View className="flex-row items-center justify-between py-3">
                         <View>
                             <Text className="font-poppins-semibold text-sm text-text-primary">
                                 Quiz History
@@ -265,14 +319,39 @@ export function QuizHistorySection() {
                             </Text>
                         </View>
                     </View>
-
+                    
+                    {isLoading ? (
+                        <View className="flex-1 items-center justify-center">
+                            <ActivityIndicator />
+                        </View>
+                    ) : isError ? (
+                        <View className="flex-1 items-center justify-center px-4">
+                            <MaterialIcons name="error-outline" size={24} color="#F87171" />
+                            <Text className="mt-2 text-center font-poppins-medium text-xs text-danger">
+                                {error.message}
+                            </Text>
+                            <Text
+                                onPress={() => refetch()}
+                                className="mt-3 font-poppins-semibold text-xs text-primary"
+                            >
+                                Retry
+                            </Text>
+                        </View>
+                    ) : history.length === 0 ? (
+                        <View className="flex-1 items-center justify-center px-4">
+                            <MaterialIcons name="history" size={24} color="#718096" />
+                            <Text className="mt-2 text-center font-poppins-medium text-xs text-text-secondary">
+                                No quiz attempts yet
+                            </Text>
+                        </View>
+                    ) : null}
                     <ScrollView
                         className="flex-1"
                         showsVerticalScrollIndicator={false}
                         onScroll={({ nativeEvent }) => {
                             const reachedBottom =
                                 nativeEvent.layoutMeasurement.height +
-                                    nativeEvent.contentOffset.y >=
+                                nativeEvent.contentOffset.y >=
                                 nativeEvent.contentSize.height - 80;
 
                             if (reachedBottom && hasNextPage && !isFetchingNextPage) {
