@@ -7,7 +7,7 @@ import {
 import { SocialLogin } from "./socialLogin";
 import { ReactNode } from "react";
 import { Link } from "expo-router";
-import { Button } from "../ui/button";
+import { AuthLoading } from "../ui/loading";
 
 type WrapperProps = {
   authIs: "signin" | "signup",
@@ -23,6 +23,9 @@ export const Wrapper = ({ authIs, children }: WrapperProps) => {
     <View className="flex-1 pt-8 justify-between">
       {/* Title */}
       <View className="my-auto items-center px-2">
+        <View className="mb-2">
+          <AuthLoading size={72} />
+        </View>
         <Text className="font-poppins-semibold text-xl tracking-tight text-text-primary">
           {isSignin ? "Log in" : "Create Account"}
         </Text>

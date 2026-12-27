@@ -2,6 +2,9 @@ import { Text, View } from "react-native";
 import { PressableFeedback } from "heroui-native/pressable-feedback";
 import { DotLottie } from "@lottiefiles/dotlottie-react-native";
 
+/* eslint-disable @typescript-eslint/no-require-imports */
+const EXPLORE_LOTTIE = require("@/assets/loading/explore.lottie");
+
 interface OnboardingFooterProps {
     onContinue?: () => void;
 }
@@ -17,10 +20,9 @@ export function OnboardingFooter({
             <View className="flex-row items-center justify-center">
                 <View className="absolute">
                     <DotLottie
-                        source={{ uri: "https://lottie.host/23f0569d-8516-4530-a4f5-39e14e1d2cdf/zY7x3hdHtW.lottie" }}
+                        source={EXPLORE_LOTTIE}
                         autoplay
                         loop
-                        themeId="dark-mode"
                         style={{ width: 150, height: 150 }}
                     />
                 </View>

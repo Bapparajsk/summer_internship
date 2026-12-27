@@ -1,20 +1,20 @@
 import { View, Text } from 'react-native'
-import { PressableFeedback, SkeletonGroup } from 'heroui-native'
+import { PressableFeedback } from 'heroui-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import type { UserQueryState } from '@/types/user'
 import { Link } from 'expo-router'
+import { UserLoading } from '@/components/ui/loading'
 
 export const UserDescription = ({ user, isLoading, isError }: UserQueryState) => {
     const description = user?.description?.trim();
 
     if (isLoading) {
         return (
-            <View className='w-full mt-3 gap-y-1'>
-                <SkeletonGroup isLoading className='gap-y-0.5'>
-                    <SkeletonGroup.Item className='w-full h-3.75 rounded-full' />
-                    <SkeletonGroup.Item className='w-full h-3.75 rounded-full' />
-                    <SkeletonGroup.Item className='w-1/3 h-3.75 rounded-full' />
-                </SkeletonGroup>
+            <View className='mt-3 min-h-14 w-full flex-row items-center'>
+                <UserLoading compact />
+                <Text className='ml-1 text-xs font-poppins-medium text-text-tertiary'>
+                    Loading description
+                </Text>
             </View>
         )
     }

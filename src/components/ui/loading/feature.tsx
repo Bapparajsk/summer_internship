@@ -27,8 +27,12 @@ function LottieLoading({ source, size = 96 }: LottieLoadingProps) {
     );
 }
 
-export function AuthLoading() {
-    return <LottieLoading source={AUTH_LOTTIE} size={96} />;
+export function AuthLoading({
+    size = 96,
+}: {
+    size?: number;
+} = {}) {
+    return <LottieLoading source={AUTH_LOTTIE} size={size} />;
 }
 
 export function LogoutLoading() {
@@ -54,6 +58,19 @@ export function ExploreLoading({ compact = false }: { compact?: boolean }) {
 
 export function ProfileLoading() {
     return <LottieLoading source={PROFILE_LOTTIE} size={64} />;
+}
+
+export function UserLoading({
+    compact = false,
+}: {
+    compact?: boolean;
+}) {
+    return (
+        <LottieLoading
+            source={PROFILE_LOTTIE}
+            size={compact ? 36 : 64}
+        />
+    );
 }
 
 export function PasswordLoading() {

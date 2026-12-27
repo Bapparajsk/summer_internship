@@ -3,16 +3,19 @@ import { PressableFeedback, SkeletonGroup } from 'heroui-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import type { UserQueryState } from '@/types/user';
+import { UserLoading } from '@/components/ui/loading';
 
 export const AcademicInformation = ({ user, isLoading, isError }: UserQueryState) => {
 
     return (
         <View className='h-8'>
             {isLoading ? (
-                <SkeletonGroup isLoading>
-                    <SkeletonGroup.Item className='rounded-full w-30 h-[16px]' />
-                    <SkeletonGroup.Item className='rounded-full w-35 h-3.5 mt-0.5' />
-                </SkeletonGroup>
+                <View className="h-8 flex-row items-center">
+                    <UserLoading compact />
+                    <Text className="ml-1 font-poppins-medium text-[10px] text-text-tertiary">
+                        Loading details
+                    </Text>
+                </View>
             ) : isError && !user ? (
                 <View className="h-8 flex-row items-center gap-1">
                     <MaterialIcons name="error-outline" size={13} color="#F87171" />

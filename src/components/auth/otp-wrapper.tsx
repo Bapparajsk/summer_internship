@@ -17,6 +17,7 @@ import {
 import { Text, View } from "react-native";
 
 import { SimpleHeader } from "../header/simpleHeader";
+import { PasswordLoading } from "../ui/loading";
 
 export type OtpWrapperProps = {
     children: ReactNode;
@@ -155,9 +156,12 @@ export const OtpWrapper = ({
 
                             {/* Loading feedback */}
                             {isLoading && (
-                                <Text className="mt-4 text-xs font-poppins-medium text-text-secondary text-center">
-                                    Verifying your code...
-                                </Text>
+                                <View className="mt-3 items-center">
+                                    <PasswordLoading />
+                                    <Text className="mt-1 text-xs font-poppins-medium text-text-secondary text-center">
+                                        Verifying your code...
+                                    </Text>
+                                </View>
                             )}
                         </View>
                     </BottomSheet.Body>

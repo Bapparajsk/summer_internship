@@ -1,9 +1,10 @@
 import { MaterialIcons } from '../../lib/icon';
 import { Image, Linking, Text, View } from 'react-native';
-import { PressableFeedback, Skeleton, Toast, useToast } from 'heroui-native';
+import { PressableFeedback, Toast, useToast } from 'heroui-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUser } from '@/hooks/queries/use-user';
 import { useRouter } from 'expo-router';
+import { UserLoading } from '@/components/ui/loading';
 
 const cardClassName = "overflow-hidden rounded-[34px] border border-border bg-white/4 p-5";
 
@@ -43,16 +44,11 @@ export const UniversityInfoCard = () => {
     if (isLoading) {
         return (
             <View className={cardClassName}>
-                <View className="flex-row items-center gap-2">
-                    <Skeleton className="size-14 rounded-[24px]" />
-                    <View className="flex-1 gap-1">
-                        <Skeleton className="h-4 w-40 rounded-full" />
-                        <Skeleton className="h-3 w-28 rounded-full" />
-                    </View>
-                </View>
-                <View className="mt-3 gap-2">
-                    <Skeleton className="h-14 w-full rounded-2xl" />
-                    <Skeleton className="h-14 w-full rounded-2xl" />
+                <View className="min-h-36 items-center justify-center">
+                    <UserLoading />
+                    <Text className="mt-2 text-xs font-poppins-medium text-text-secondary">
+                        Loading university information
+                    </Text>
                 </View>
             </View>
         );

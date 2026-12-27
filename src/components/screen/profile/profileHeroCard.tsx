@@ -12,6 +12,7 @@ import { UserDescription } from './userDescription';
 import { MaterialIcons } from '@expo/vector-icons';
 import type { Status, UserQueryState } from '@/types/user';
 import { useUser as useClerkUser } from '@clerk/expo';
+import { UserLoading } from '@/components/ui/loading';
 
 const ProfileStatusBadge = ({ user, isLoading, isError }: UserQueryState) => {
     if (isLoading) {
@@ -98,7 +99,13 @@ export const ProfileHeroCard = () => {
                     <ProfileStatusBadge {...userQueryState} />
                 </View>
                 <View className="size-18">
-                    <UserAvatar {...userQueryState} skeletonClassName='rounded-[24px]' />
+                    {isLoading ? (
+                        <View className="size-full items-center justify-center">
+                            <UserLoading />
+                        </View>
+                    ) : (
+                        <UserAvatar {...userQueryState} skeletonClassName='rounded-[24px]' />
+                    )}
                 </View>
 
                 <View className="ml-2 flex-1 gap-0.5">

@@ -8,11 +8,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useSignIn } from "@clerk/expo";
 import { useRouter } from "expo-router";
 
-import {
-  PressableFeedback,
-  useToast,
-  type BottomSheetRef,
-} from "heroui-native";
+import { type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { useToast } from "heroui-native/toast";
+import { PressableFeedback } from "heroui-native/pressable-feedback";
 
 import {
   SigninFormValues,
