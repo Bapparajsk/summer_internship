@@ -8,7 +8,7 @@ import Animated, {
 import Svg, { Circle } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { Card } from "heroui-native/card";
-import { PressableFeedback } from "heroui-native";
+import { PressableFeedback } from "heroui-native/pressable-feedback";
 import { Feather, FontAwesome6 } from "../../lib/icon";
 import { ShimmerCard } from "@/components/ui/shimmerCard";
 

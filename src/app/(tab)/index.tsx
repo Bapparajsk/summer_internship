@@ -2,6 +2,7 @@ import { QuickQuizCard, TopicSelection, WeeklyActivity, WeeklyLeaderboard, Progr
 import { ContentWrapper, ScreenWrapper } from "@/components/screen";
 import { useScrollStore } from "@/store/scroll-store";
 import { useAnimatedScrollHandler } from "react-native-reanimated";
+import { useRouter } from "expo-router";
 
 const tip = {
   id: "dbms-1",
@@ -12,6 +13,8 @@ const tip = {
 }
 
 export default function OverviewScreen() {
+
+  const router = useRouter();
 
   const scrollY = useScrollStore(
     (state) => state.scrollY.index
@@ -27,9 +30,13 @@ export default function OverviewScreen() {
   return (
     <ScreenWrapper path="/(tab)/index" onScroll={scrollHandler} SCREEN_HORIZONTAL_PADDING={0}>
       <ContentWrapper>
-        <QuickQuizCard />
+        <QuickQuizCard 
+          onStart={() => router.push("/explore")}
+        />
       </ContentWrapper>
-      <TopicSelection />
+      <TopicSelection 
+        onPress={() => router.push("/explore")}
+      />
       <ContentWrapper>
         <WeeklyActivity />
       </ContentWrapper>

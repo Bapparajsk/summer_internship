@@ -27,7 +27,6 @@ export const NotificationButton = () => {
             <BottomSheet
                 ref={sheetRef}
                 detents={[0.97]}
-                draggable={false}
             >
                 <BottomSheet.Content>
                     <View className="flex-row items-center justify-between px-4 py-3">

@@ -67,9 +67,10 @@ const topics: Topic[] = [
 
 interface TopicCardProps {
     item: Topic;
+    onPress?: () => void;
 }
 
-const TopicCard = ({ item }: TopicCardProps) => {
+const TopicCard = ({ item, onPress }: TopicCardProps) => {
     const { Icon, name } = getCommonIcon(item.iconName);
 
 
@@ -82,6 +83,7 @@ const TopicCard = ({ item }: TopicCardProps) => {
     return (
         <PressableFeedback
             className="mr-2 h-28 w-40 overflow-hidden rounded-[28px] border border-border bg-white/4 p-3"
+            onPress={onPress}
         >
             <PressableFeedback.Ripple
                 animation={{
@@ -153,7 +155,7 @@ const TopicCard = ({ item }: TopicCardProps) => {
     );
 }
 
-export const TopicSelection = () => {
+export const TopicSelection = ({ onPress }: { onPress?: () => void }) => {
 
     return (
         <View className="gap-1.5">
@@ -176,6 +178,7 @@ export const TopicSelection = () => {
                 renderItem={({ item }) => (
                     <TopicCard
                         item={item}
+                        onPress={onPress}
                     />
                 )}
             />
