@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { Href, Link } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
-import { cn } from "heroui-native";
+import { cn } from "heroui-native/utils";
 import { PressableFeedback } from "heroui-native/pressable-feedback";
 import If from "../lib/if";
 
