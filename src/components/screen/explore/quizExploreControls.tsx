@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { Tabs } from "heroui-native/tabs";
 
@@ -10,6 +11,25 @@ type FilterCarouselProps = {
 
 function FilterCarousel({ subjectId, onSubjectChange }: FilterCarouselProps) {
     const { data, isLoading, isError, error, refetch } = useSubjects();
+    const subjects = useMemo(() => data?.data ?? [], [data?.data]);
+    const filters = useMemo(() => [
+        { id: "all", label: "All" },
+        ...subjects.map((subject) => ({
+            id: subject.id,
+            label: subject.name,
+        })),
+    ], [subjects]);
+    const activeValue = filters.some((filter) => filter.id === (subjectId ?? "all"))
+        ? (subjectId ?? "all")
+        : "all";
+
+    const handleValueChange = useCallback((value: string) => {
+        const selectedSubject = subjects.find((subject) => subject.id === value);
+        onSubjectChange(
+            value === "all" ? undefined : value,
+            selectedSubject?.name
+        );
+    }, [subjects, onSubjectChange]);
 
     if (isLoading) {
         return (
@@ -35,28 +55,10 @@ function FilterCarousel({ subjectId, onSubjectChange }: FilterCarouselProps) {
         );
     }
 
-    const subjects = data?.data ?? [];
-    const filters = [
-        { id: "all", label: "All" },
-        ...subjects.map((subject) => ({
-            id: subject.id,
-            label: subject.name,
-        })),
-    ];
-    const activeValue = filters.some((filter) => filter.id === (subjectId ?? "all"))
-        ? (subjectId ?? "all")
-        : "all";
-
     return (
         <Tabs
             value={activeValue}
-            onValueChange={(value) => {
-                const selectedSubject = subjects.find((subject) => subject.id === value);
-                onSubjectChange(
-                    value === "all" ? undefined : value,
-                    selectedSubject?.name
-                );
-            }}
+            onValueChange={handleValueChange}
         >
             <Tabs.List className="bg-white/4 border border-border h-10">
                 <Tabs.ScrollView>

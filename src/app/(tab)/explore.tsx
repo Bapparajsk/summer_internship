@@ -1,7 +1,7 @@
 import { ScreenWrapper } from '@/components/screen';
 import { QuizExploreControls, TrendingSections, QuizContainer } from "@/components/screen/explore";
 import { useScrollStore } from '@/store/scroll-store';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAnimatedScrollHandler } from 'react-native-reanimated';
 
 export default function ExploreScreen() {
@@ -17,19 +17,26 @@ export default function ExploreScreen() {
     },
   });
 
+  const handleSubjectChange = useCallback((
+    subjectId: string | undefined,
+    subjectName?: string
+  ) => {
+    setSubject({ id: subjectId, name: subjectName });
+  }, []);
+
+  const clearSubject = useCallback(() => setSubject({}), []);
+
   return (
     <ScreenWrapper path="/(tab)/explore" onScroll={scrollHandler}>
       <QuizExploreControls
         subjectId={subject.id}
-        onSubjectChange={(subjectId, subjectName) => {
-          setSubject({ id: subjectId, name: subjectName });
-        }}
+        onSubjectChange={handleSubjectChange}
       />
       <TrendingSections/>
       <QuizContainer
         subjectId={subject.id}
         subjectName={subject.name}
-        onSubjectClear={() => setSubject({})}
+        onSubjectClear={clearSubject}
       />
     </ScreenWrapper>
   )
