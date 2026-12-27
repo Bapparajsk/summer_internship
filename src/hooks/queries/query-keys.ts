@@ -11,7 +11,13 @@ export const queryKeys = {
 
         lists: () => [...queryKeys.quizzes.all, "list"] as const,
 
-        list: (params?: { limit?: number; cursor?: string }) =>
+        list: (params?: {
+            limit?: number;
+            cursor?: string;
+            difficulty?: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
+            completed?: boolean;
+            completion_status?: "COMPLETED" | "UNCOMPLETED";
+        }) =>
             [...queryKeys.quizzes.lists(), params] as const,
 
         details: () => [...queryKeys.quizzes.all, "detail"] as const,

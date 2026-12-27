@@ -12,6 +12,7 @@ const difficultyColor: Record<QuizListItem["difficulty"], string> = {
     EASY: "#22C55E",
     MEDIUM: "#EAB308",
     HARD: "#EF4444",
+    EXPERT: "#A855F7",
 };
 
 export function QuizCard({

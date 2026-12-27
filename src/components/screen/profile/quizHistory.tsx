@@ -12,6 +12,7 @@ const difficultyColor: Record<NonNullable<QuizHistoryItem["difficulty"]>, string
     EASY: "#22C55E",
     MEDIUM: "#EAB308",
     HARD: "#EF4444",
+    EXPERT: "#A855F7",
 };
 
 const statusLabel: Record<QuizHistoryItem["status"], string> = {

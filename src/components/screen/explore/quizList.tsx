@@ -3,9 +3,9 @@ import { useQuizzes } from "@/hooks/queries/use-quizzes";
 import { FlashList } from "@shopify/flash-list";
 import { QuizCard } from "@/components/quiz";
 import { useRouter } from "expo-router";
+import type { GetQuizzesParams } from "@/services/quiz.service";
 
-
-export const QuizList = () => {
+export const QuizList = (filters: Omit<GetQuizzesParams, "limit" | "cursor"> = {}) => {
     const {
         data,
         isLoading,
@@ -15,7 +15,7 @@ export const QuizList = () => {
         hasNextPage,
         isFetchingNextPage,
         refetch,
-    } = useQuizzes();
+    } = useQuizzes(filters);
 
     const router = useRouter();
 

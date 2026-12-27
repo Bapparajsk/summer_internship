@@ -104,7 +104,7 @@ function isCompletionDetails(value: unknown): value is CompletionDetails {
         Number.isFinite(value.durationMinutes) &&
         Number.isFinite(value.totalQuestions) &&
         Number.isFinite(value.notAttempted) &&
-        (value.difficulty === "EASY" || value.difficulty === "MEDIUM" || value.difficulty === "HARD") &&
+        (value.difficulty === "EASY" || value.difficulty === "MEDIUM" || value.difficulty === "HARD" || value.difficulty === "EXPERT") &&
         (value.elapsedDurationSeconds === undefined || (typeof value.elapsedDurationSeconds === "number" && Number.isFinite(value.elapsedDurationSeconds)))
     );
 }

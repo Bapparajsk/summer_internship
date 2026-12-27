@@ -1,4 +1,4 @@
-export type QuizDifficulty = "EASY" | "MEDIUM" | "HARD";
+export type QuizDifficulty = "EASY" | "MEDIUM" | "HARD" | "EXPERT";
 export type QuizStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export type QuizSubject = {

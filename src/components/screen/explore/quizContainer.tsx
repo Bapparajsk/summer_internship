@@ -2,86 +2,32 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import {
-    Dialog,
-    PressableFeedback,
-    Separator,
-    Tabs,
-    cn,
-} from "heroui-native";
+import { cn } from "heroui-native/utils";
+import { Dialog } from "heroui-native/dialog";
+import { PressableFeedback } from "heroui-native/pressable-feedback";
+import { Separator } from "heroui-native/separator";
+import { Tabs } from "heroui-native/tabs";
 
 import { QuizList } from "./quizList";
-import {
-    SelectOption,
-    SelectPopover,
-} from "@/components/select";
 import If from "@/components/lib/if";
-
-const className = "px-2 py-0.5 my-0.5";
-
-const options: SelectOption[] = [
-    {
-        id: "new",
-        label: "New",
-        iconName: "new-card",
-        classNames: {
-            container: className,
-        },
-    },
-    {
-        id: "tags",
-        label: "Tags",
-        iconName: "hash",
-        iconSize: 10,
-        classNames: {
-            container: cn(
-                className,
-                "bg-primary-soft px-2 py-1"
-            ),
-            label: "text-primary text-[9px]",
-            startIconColor: "#22D3EE",
-        },
-    },
-];
-
-const TAGS = [
-    "C",
-    "C++",
-    "Java",
-    "Python",
-    "React",
-    "React Native",
-    "JavaScript",
-    "TypeScript",
-    "Node.js",
-    "Express.js",
-    "MongoDB",
-    "SQL",
-    "HTML",
-    "CSS",
-];
 
 type QuizFilterDialogProps = {
     isOpen: boolean;
-    tags: string[];
-    onTagsChange: (tags: string[]) => void;
+    difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | undefined;
+    onDifficultyChange: (difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | undefined) => void;
+    completed: boolean | undefined;
+    onCompletedChange: (completed: boolean | undefined) => void;
     onClose: () => void;
 };
 
 const QuizFilterDialog = ({
     isOpen,
-    tags,
-    onTagsChange,
+    difficulty,
+    onDifficultyChange,
+    completed,
+    onCompletedChange,
     onClose,
 }: QuizFilterDialogProps) => {
-    const handleTagSelect = (tag: string) => {
-        onTagsChange(
-            tags.includes(tag)
-                ? tags.filter((item) => item !== tag)
-                : [...tags, tag]
-        );
-    };
-
     return (
         <Dialog
             isOpen={isOpen}
@@ -96,50 +42,59 @@ const QuizFilterDialog = ({
 
                 <Dialog.Content>
                     <Text className="font-poppins-semibold text-base text-text-primary">
-                        Filter by tags
+                        Filter quizzes
                     </Text>
 
                     <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                        Select tags to filter quizzes.
+                        Choose one option from each category.
                     </Text>
 
-                    <View className="flex-row flex-wrap gap-2 mt-4">
-                        <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                            Languages and frameworks: {tags.length > 0 ? tags.length : "-"}
-                        </Text>
-                    </View>
-
-                    <View className="flex-row flex-wrap gap-2 mt-3">
-                        {TAGS.map((tag) => {
-                            const selected = tags.includes(tag);
-
+                    <Text className="mt-4 font-poppins-semibold text-[10px] text-text-primary">
+                        Difficulty
+                    </Text>
+                    <View className="mt-2 flex-row flex-wrap gap-2">
+                        {(["EASY", "MEDIUM", "HARD", "EXPERT"] as const).map((item) => {
+                            const selected = difficulty === item;
                             return (
                                 <PressableFeedback
-                                    key={tag}
-                                    onPress={() =>
-                                        handleTagSelect(tag)
-                                    }
+                                    key={item}
+                                    onPress={() => onDifficultyChange(selected ? undefined : item)}
                                     className={cn(
-                                        "px-3 py-1.5 flex-row items-center rounded-full border",
-                                        selected
-                                            ? "bg-primary-soft border-primary"
-                                            : "bg-black/10 border-border"
+                                        "rounded-full border px-3 py-1.5",
+                                        selected ? "border-primary bg-primary-soft" : "border-border bg-black/10"
                                     )}
                                 >
-                                    <Text
-                                        className={cn(
-                                            "font-poppins-medium text-[10px]",
-                                            selected
-                                                ? "text-primary"
-                                                : "text-text-secondary"
-                                        )}
-                                    >
-                                        {tag}
+                                    <Text className={cn("font-poppins-medium text-[10px]", selected ? "text-primary" : "text-text-secondary")}>
+                                        {item.charAt(0) + item.slice(1).toLowerCase()}
                                     </Text>
                                 </PressableFeedback>
                             );
                         })}
                     </View>
+
+                    <Text className="mt-4 font-poppins-semibold text-[10px] text-text-primary">
+                        Completed
+                    </Text>
+                    <View className="mt-2 flex-row flex-wrap gap-2">
+                        {([true, false] as const).map((item) => {
+                            const selected = completed === item;
+                            return (
+                                <PressableFeedback
+                                    key={String(item)}
+                                    onPress={() => onCompletedChange(selected ? undefined : item)}
+                                    className={cn(
+                                        "rounded-full border px-3 py-1.5",
+                                        selected ? "border-primary bg-primary-soft" : "border-border bg-black/10"
+                                    )}
+                                >
+                                    <Text className={cn("font-poppins-medium text-[10px]", selected ? "text-primary" : "text-text-secondary")}>
+                                        {item ? "Completed" : "Uncompleted"}
+                                    </Text>
+                                </PressableFeedback>
+                            );
+                        })}
+                    </View>
+
                 </Dialog.Content>
             </Dialog.Portal>
         </Dialog>
@@ -147,79 +102,22 @@ const QuizFilterDialog = ({
 };
 
 export const QuizContainer = () => {
-    const [activeItemIds, setActiveItemIds] = useState<SelectOption["id"][]>([]);
     const [activeTab, setActiveTab] = useState('normal');
+    const [difficultyFilter, setDifficultyFilter] = useState<"EASY" | "MEDIUM" | "HARD" | "EXPERT">();
+    const [completedFilter, setCompletedFilter] = useState<boolean>();
+    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
 
-    /**
-     * Applied filters.
-     */
-    const [tags, setTags] = useState<string[]>([]);
-
-    /**
-     * Dialog draft.
-     *
-     * This is also owned by the parent.
-     */
-    const [draftTags, setDraftTags] = useState<string[]>([]);
-
-    const [isTagDialogOpen, setIsTagDialogOpen] = useState(false);
-
-    /**
-     * SelectPopover selection.
-     */
-    const handleSelect = (item: SelectOption) => {
-        if (item.id === "tags") {
-            /**
-             * Start dialog with current applied tags.
-             */
-            setDraftTags(tags);
-
-            /**
-             * SelectPopover will close because:
-             * onCloseTriggerId={["tags"]}
-             */
-            setIsTagDialogOpen(true);
-
-            return;
-        }
-
-        setActiveItemIds((prev) =>
-            prev.includes(item.id)
-                ? prev.filter((id) => id !== item.id)
-                : [...prev, item.id]
-        );
+    const openFilterDialog = () => {
+        setIsFilterDialogOpen(true);
     };
 
-    /**
-     * Dialog closes.
-     *
-     * Commit draft → applied tags.
-     */
-    const handleTagDialogClose = () => {
-        setTags(draftTags);
-        setIsTagDialogOpen(false);
+    const handleFilterDialogClose = () => {
+        setIsFilterDialogOpen(false);
     };
 
-    /**
-     * Remove an active filter.
-     */
-    const handleRemoveFilter = (id: string) => {
-        setActiveItemIds((prev) =>
-            prev.filter((itemId) => itemId !== id)
-        );
-
-        setTags((prev) =>
-            prev.filter((tag) => tag !== id)
-        );
-
-        /**
-         * Keep dialog draft consistent if the
-         * same tag is currently being edited.
-         */
-        setDraftTags((prev) =>
-            prev.filter((tag) => tag !== id)
-        );
-    };
+    const activeFilterCount =
+        (difficultyFilter ? 1 : 0) +
+        (completedFilter !== undefined ? 1 : 0);
 
     return (
         <View className="gap-2">
@@ -261,30 +159,26 @@ export const QuizContainer = () => {
 
                 {/* Filter */}
                 <View>
-                    <SelectPopover
-                        items={options}
-                        activeItemIds={activeItemIds}
-                        onCloseTriggerId={["tags"]}
-                        onSelect={handleSelect}
-                        activeContent={
-                            <View className="flex-row items-center gap-0.5">
-                                <MaterialCommunityIcons
-                                    name="filter-outline"
-                                    size={18}
-                                    color="#9CA3AF"
-                                />
-
-                                <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                                    Filter
+                    <PressableFeedback
+                        onPress={openFilterDialog}
+                        className="flex-row items-center gap-1 rounded-full border border-border px-3 py-2"
+                    >
+                        <MaterialCommunityIcons
+                            name="filter-outline"
+                            size={18}
+                            color="#9CA3AF"
+                        />
+                        <Text className="font-poppins-medium text-[10px] text-text-secondary">
+                            Filter
+                        </Text>
+                        {activeFilterCount > 0 ? (
+                            <View className="size-4 items-center justify-center rounded-full bg-primary">
+                                <Text className="text-[8px] font-poppins-semibold text-white">
+                                    {activeFilterCount}
                                 </Text>
                             </View>
-                        }
-                        triggerClassName="px-3 py-2"
-                        itemStyle={{
-                            labelClassName: "text-[10px]",
-                        }}
-                        iconSize={12}
-                    />
+                        ) : null}
+                    </PressableFeedback>
                 </View>
             </View>
 
@@ -297,12 +191,19 @@ export const QuizContainer = () => {
                     .damping(20)}
                 className="flex-row flex-wrap gap-1.5"
             >
-                {[...activeItemIds, ...tags].map((id) => (
+                {[
+                    ...(difficultyFilter ? [`Difficulty: ${difficultyFilter}`] : []),
+                    ...(completedFilter !== undefined
+                        ? [`Completed: ${completedFilter ? "Yes" : "No"}`]
+                        : []),
+                ].map((label) => (
                     <PressableFeedback
-                        key={id}
+                        key={label}
                         className="flex-row items-center gap-1.5 px-2 py-1 bg-black/10 rounded-full border border-white/20"
                         onPress={() =>
-                            handleRemoveFilter(id)
+                            label.startsWith("Difficulty:")
+                                    ? setDifficultyFilter(undefined)
+                                    : setCompletedFilter(undefined)
                         }
                     >
                         <MaterialCommunityIcons
@@ -312,28 +213,33 @@ export const QuizContainer = () => {
                         />
 
                         <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                            {id}
+                            {label}
                         </Text>
                     </PressableFeedback>
                 ))}
             </Animated.View>
 
             {/* Separator if there are active filters */}
-            <If condition={activeItemIds.length > 0 || tags.length > 0}>
+            <If condition={activeFilterCount > 0}>
                 <If.Then>
                     <Separator />
                 </If.Then>
             </If>
 
             {/* Quiz list */}
-            <QuizList />
+            <QuizList
+                difficulty={difficultyFilter}
+                completed={completedFilter}
+            />
 
             {/* Tag Dialog */}
             <QuizFilterDialog
-                isOpen={isTagDialogOpen}
-                tags={draftTags}
-                onTagsChange={setDraftTags}
-                onClose={handleTagDialogClose}
+                isOpen={isFilterDialogOpen}
+                difficulty={difficultyFilter}
+                onDifficultyChange={setDifficultyFilter}
+                completed={completedFilter}
+                onCompletedChange={setCompletedFilter}
+                onClose={handleFilterDialogClose}
             />
         </View>
     );
