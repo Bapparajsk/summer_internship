@@ -2,8 +2,7 @@ import { Text, View } from "react-native";
 import { PressableFeedback } from "heroui-native/pressable-feedback";
 import { DotLottie } from "@lottiefiles/dotlottie-react-native";
 
-/* eslint-disable @typescript-eslint/no-require-imports */
-const EXPLORE_LOTTIE = require("@/assets/loading/explore.lottie");
+const EXPLORE_LOTTIE = require("@/assets/loading/explore.json");
 
 interface OnboardingFooterProps {
     onContinue?: () => void;

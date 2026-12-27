@@ -1,7 +1,7 @@
 import { AnimatedHeader } from "@/components/header";
 import { BottomTabBar } from "@/components/navigation/bottomTabBar";
 import { setActiveTab , TabName} from "@/store/scroll-store";
-import { AuthLoading } from "@/components/ui/loading";
+import { UserLoading } from "@/components/ui/loading";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/queries/use-user";
 import { useAuth } from "@clerk/expo";
@@ -29,7 +29,7 @@ export default function TabsLayout() {
     if (!isAuthLoaded || isLoading || (!user && isFetching)) {
         return (
             <View className="flex-1 items-center justify-center bg-background px-8">
-                <AuthLoading />
+                <UserLoading />
                 <Text className="mt-5 font-poppins-semibold text-base text-text-primary">
                     Loading your account
                 </Text>
