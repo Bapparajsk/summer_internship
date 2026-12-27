@@ -92,16 +92,16 @@ function QuizHistoryItemCard({ item }: { item: QuizHistoryItem }) {
         <View className="mb-2 rounded-[26px] border border-border-subtle bg-surface-container-lowest/50 p-3">
             <View className="flex-row items-start justify-between">
                 <View className="mr-3 flex-1">
-                    <Text numberOfLines={1} className="font-poppins-semibold text-sm text-text-primary">
+                    <Text className="font-poppins-semibold text-sm text-text-primary">
                         {item.title}
                     </Text>
                     {item.chapter ? (
-                        <Text numberOfLines={1} className="mt-0.5 font-poppins-medium text-[10px] text-text-tertiary">
+                        <Text className="mt-0.5 font-poppins-medium text-[10px] text-text-tertiary">
                             {item.chapter}
                         </Text>
                     ) : null}
                     {item.description ? (
-                        <Text numberOfLines={2} className="mt-1.5 font-poppins-medium text-[9px] leading-4 text-text-secondary">
+                        <Text className="mt-1.5 font-poppins-medium text-[9px] leading-4 text-text-secondary">
                             {item.description}
                         </Text>
                     ) : null}

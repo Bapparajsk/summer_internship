@@ -1,7 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { PressableFeedback } from "heroui-native";
+import { PressableFeedback } from "heroui-native/pressable-feedback";
 import { Text, View } from "react-native";
-import { SegmentedProgress } from "../../ui/progressBar";
 import { getCommonIcon, IconName } from "../../lib/icon";
 
 type Discipline = {
@@ -51,7 +50,7 @@ function DisciplineCard({
             onPress={() => onPress?.(item)}
             className="flex-1"
         >
-            <View className="relative rounded-[28px] h-40 border border-border bg-white/4 overflow-hidden p-3">
+            <View className="relative rounded-[28px] h-auto border border-border bg-white/4 overflow-hidden p-3">
                 <LinearGradient
                     colors={[
                         "#5CC6E2",
@@ -85,29 +84,10 @@ function DisciplineCard({
                 </View>
 
                 <View className="my-2">
-                    <Text numberOfLines={4} className="font-poppins-medium text-[10px] text-text-primary">
+                    <Text  className="font-poppins-medium text-[10px] text-text-primary">
                         {item.keyWords.join(", ")}.
                     </Text>
                 </View>
-
-                {/* Content */}
-                <View className="mt-auto">
-                    <View className="flex-row items-center justify-between">
-                        <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                            {item.quizzes.trim().split(" ")[1]}
-                        </Text>
-                        <Text className="font-poppins-medium text-[10px] text-text-secondary">
-                            {item.quizzes.trim().split(" ")[0]}
-                        </Text>
-                    </View>
-                    {/* Progress */}
-                    <View className="h-1 w-full overflow-hidden">
-                        <SegmentedProgress
-                            progress={item.progress}
-                        />
-                    </View>
-                </View>
-
             </View>
         </PressableFeedback>
     );
