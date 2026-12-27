@@ -15,8 +15,8 @@ type QuizFilterDialogProps = {
     isOpen: boolean;
     difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | undefined;
     onDifficultyChange: (difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | undefined) => void;
-    completed: boolean | undefined;
-    onCompletedChange: (completed: boolean | undefined) => void;
+    completionStatus: "COMPLETED" | "UNCOMPLETED" | undefined;
+    onCompletionStatusChange: (completionStatus: "COMPLETED" | "UNCOMPLETED" | undefined) => void;
     onClose: () => void;
 };
 
@@ -24,8 +24,8 @@ const QuizFilterDialog = ({
     isOpen,
     difficulty,
     onDifficultyChange,
-    completed,
-    onCompletedChange,
+    completionStatus,
+    onCompletionStatusChange,
     onClose,
 }: QuizFilterDialogProps) => {
     return (
@@ -76,19 +76,19 @@ const QuizFilterDialog = ({
                         Completed
                     </Text>
                     <View className="mt-2 flex-row flex-wrap gap-2">
-                        {([true, false] as const).map((item) => {
-                            const selected = completed === item;
+                        {(["COMPLETED", "UNCOMPLETED"] as const).map((item) => {
+                            const selected = completionStatus === item;
                             return (
                                 <PressableFeedback
-                                    key={String(item)}
-                                    onPress={() => onCompletedChange(selected ? undefined : item)}
+                                    key={item}
+                                    onPress={() => onCompletionStatusChange(selected ? undefined : item)}
                                     className={cn(
                                         "rounded-full border px-3 py-1.5",
                                         selected ? "border-primary bg-primary-soft" : "border-border bg-black/10"
                                     )}
                                 >
                                     <Text className={cn("font-poppins-medium text-[10px]", selected ? "text-primary" : "text-text-secondary")}>
-                                        {item ? "Completed" : "Uncompleted"}
+                                        {item === "COMPLETED" ? "Completed" : "Uncompleted"}
                                     </Text>
                                 </PressableFeedback>
                             );
@@ -101,10 +101,14 @@ const QuizFilterDialog = ({
     );
 };
 
-export const QuizContainer = () => {
+type QuizContainerProps = {
+    subjectId?: string;
+};
+
+export const QuizContainer = ({ subjectId }: QuizContainerProps) => {
     const [activeTab, setActiveTab] = useState('normal');
     const [difficultyFilter, setDifficultyFilter] = useState<"EASY" | "MEDIUM" | "HARD" | "EXPERT">();
-    const [completedFilter, setCompletedFilter] = useState<boolean>();
+    const [completionStatusFilter, setCompletionStatusFilter] = useState<"COMPLETED" | "UNCOMPLETED">();
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
 
     const openFilterDialog = () => {
@@ -117,7 +121,7 @@ export const QuizContainer = () => {
 
     const activeFilterCount =
         (difficultyFilter ? 1 : 0) +
-        (completedFilter !== undefined ? 1 : 0);
+        (completionStatusFilter ? 1 : 0);
 
     return (
         <View className="gap-2">
@@ -193,8 +197,8 @@ export const QuizContainer = () => {
             >
                 {[
                     ...(difficultyFilter ? [`Difficulty: ${difficultyFilter}`] : []),
-                    ...(completedFilter !== undefined
-                        ? [`Completed: ${completedFilter ? "Yes" : "No"}`]
+                    ...(completionStatusFilter
+                        ? [`Completion: ${completionStatusFilter === "COMPLETED" ? "Completed" : "Uncompleted"}`]
                         : []),
                 ].map((label) => (
                     <PressableFeedback
@@ -203,7 +207,7 @@ export const QuizContainer = () => {
                         onPress={() =>
                             label.startsWith("Difficulty:")
                                     ? setDifficultyFilter(undefined)
-                                    : setCompletedFilter(undefined)
+                                    : setCompletionStatusFilter(undefined)
                         }
                     >
                         <MaterialCommunityIcons
@@ -228,8 +232,9 @@ export const QuizContainer = () => {
 
             {/* Quiz list */}
             <QuizList
+                subject_id={subjectId}
                 difficulty={difficultyFilter}
-                completed={completedFilter}
+                completion_status={completionStatusFilter}
             />
 
             {/* Tag Dialog */}
@@ -237,8 +242,8 @@ export const QuizContainer = () => {
                 isOpen={isFilterDialogOpen}
                 difficulty={difficultyFilter}
                 onDifficultyChange={setDifficultyFilter}
-                completed={completedFilter}
-                onCompletedChange={setCompletedFilter}
+                completionStatus={completionStatusFilter}
+                onCompletionStatusChange={setCompletionStatusFilter}
                 onClose={handleFilterDialogClose}
             />
         </View>

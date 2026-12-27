@@ -1,9 +1,11 @@
 import { ScreenWrapper } from '@/components/screen';
 import { QuizExploreControls, TrendingSections, QuizContainer } from "@/components/screen/explore";
 import { useScrollStore } from '@/store/scroll-store';
+import { useState } from 'react';
 import { useAnimatedScrollHandler } from 'react-native-reanimated';
 
 export default function ExploreScreen() {
+  const [subjectId, setSubjectId] = useState<string>();
 
   const scrollY = useScrollStore(
     (state) => state.scrollY.explore
@@ -17,9 +19,9 @@ export default function ExploreScreen() {
 
   return (
     <ScreenWrapper path="/(tab)/explore" onScroll={scrollHandler}>
-      <QuizExploreControls />
+      <QuizExploreControls onSubjectChange={setSubjectId} />
       <TrendingSections/>
-      <QuizContainer />
+      <QuizContainer subjectId={subjectId} />
     </ScreenWrapper>
   )
 }

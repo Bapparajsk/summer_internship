@@ -14,8 +14,8 @@ export const queryKeys = {
         list: (params?: {
             limit?: number;
             cursor?: string;
+            subject_id?: string;
             difficulty?: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
-            completed?: boolean;
             completion_status?: "COMPLETED" | "UNCOMPLETED";
         }) =>
             [...queryKeys.quizzes.lists(), params] as const,

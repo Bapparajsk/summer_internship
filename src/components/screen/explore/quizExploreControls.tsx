@@ -4,7 +4,11 @@ import { Tabs } from "heroui-native/tabs";
 
 import { useSubjects } from "@/hooks/queries/use-subjects";
 
-function FilterCarousel() {
+type FilterCarouselProps = {
+    onSubjectChange: (subjectId: string | undefined) => void;
+};
+
+function FilterCarousel({ onSubjectChange }: FilterCarouselProps) {
     const { data, isLoading, isError, error, refetch } = useSubjects();
     const [activeTab, setActiveTab] = useState('all');
 
@@ -45,7 +49,13 @@ function FilterCarousel() {
         : "all";
 
     return (
-        <Tabs value={activeValue} onValueChange={setActiveTab}>
+        <Tabs
+            value={activeValue}
+            onValueChange={(value) => {
+                setActiveTab(value);
+                onSubjectChange(value === "all" ? undefined : value);
+            }}
+        >
             <Tabs.List className="bg-white/4 border border-border h-10">
                 <Tabs.ScrollView>
                     <Tabs.Indicator />
@@ -74,11 +84,11 @@ function FilterCarousel() {
     );
 }
 
-export const QuizExploreControls = () => {
+export const QuizExploreControls = ({ onSubjectChange }: FilterCarouselProps) => {
 
     return (
         <View className="gap-2.5">
-            <FilterCarousel />
+            <FilterCarousel onSubjectChange={onSubjectChange} />
         </View>
     );
 }
