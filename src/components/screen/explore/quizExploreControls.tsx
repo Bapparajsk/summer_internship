@@ -1,16 +1,15 @@
-import { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { Tabs } from "heroui-native/tabs";
 
 import { useSubjects } from "@/hooks/queries/use-subjects";
 
 type FilterCarouselProps = {
-    onSubjectChange: (subjectId: string | undefined) => void;
+    subjectId?: string;
+    onSubjectChange: (subjectId: string | undefined, subjectName?: string) => void;
 };
 
-function FilterCarousel({ onSubjectChange }: FilterCarouselProps) {
+function FilterCarousel({ subjectId, onSubjectChange }: FilterCarouselProps) {
     const { data, isLoading, isError, error, refetch } = useSubjects();
-    const [activeTab, setActiveTab] = useState('all');
 
     if (isLoading) {
         return (
@@ -44,16 +43,19 @@ function FilterCarousel({ onSubjectChange }: FilterCarouselProps) {
             label: subject.name,
         })),
     ];
-    const activeValue = filters.some((filter) => filter.id === activeTab)
-        ? activeTab
+    const activeValue = filters.some((filter) => filter.id === (subjectId ?? "all"))
+        ? (subjectId ?? "all")
         : "all";
 
     return (
         <Tabs
             value={activeValue}
             onValueChange={(value) => {
-                setActiveTab(value);
-                onSubjectChange(value === "all" ? undefined : value);
+                const selectedSubject = subjects.find((subject) => subject.id === value);
+                onSubjectChange(
+                    value === "all" ? undefined : value,
+                    selectedSubject?.name
+                );
             }}
         >
             <Tabs.List className="bg-white/4 border border-border h-10">
@@ -84,11 +86,11 @@ function FilterCarousel({ onSubjectChange }: FilterCarouselProps) {
     );
 }
 
-export const QuizExploreControls = ({ onSubjectChange }: FilterCarouselProps) => {
+export const QuizExploreControls = ({ subjectId, onSubjectChange }: FilterCarouselProps) => {
 
     return (
         <View className="gap-2.5">
-            <FilterCarousel onSubjectChange={onSubjectChange} />
+            <FilterCarousel subjectId={subjectId} onSubjectChange={onSubjectChange} />
         </View>
     );
 }

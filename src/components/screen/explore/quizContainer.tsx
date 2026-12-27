@@ -103,9 +103,11 @@ const QuizFilterDialog = ({
 
 type QuizContainerProps = {
     subjectId?: string;
+    subjectName?: string;
+    onSubjectClear: () => void;
 };
 
-export const QuizContainer = ({ subjectId }: QuizContainerProps) => {
+export const QuizContainer = ({ subjectId, subjectName, onSubjectClear }: QuizContainerProps) => {
     const [activeTab, setActiveTab] = useState('normal');
     const [difficultyFilter, setDifficultyFilter] = useState<"EASY" | "MEDIUM" | "HARD" | "EXPERT">();
     const [completionStatusFilter, setCompletionStatusFilter] = useState<"COMPLETED" | "UNCOMPLETED">();
@@ -120,6 +122,7 @@ export const QuizContainer = ({ subjectId }: QuizContainerProps) => {
     };
 
     const activeFilterCount =
+        (subjectId ? 1 : 0) +
         (difficultyFilter ? 1 : 0) +
         (completionStatusFilter ? 1 : 0);
 
@@ -196,19 +199,25 @@ export const QuizContainer = ({ subjectId }: QuizContainerProps) => {
                 className="flex-row flex-wrap gap-1.5"
             >
                 {[
+                    ...(subjectId && subjectName ? [`Subject: ${subjectName}`] : []),
                     ...(difficultyFilter ? [`Difficulty: ${difficultyFilter}`] : []),
                     ...(completionStatusFilter
                         ? [`Completion: ${completionStatusFilter === "COMPLETED" ? "Completed" : "Uncompleted"}`]
                         : []),
+
                 ].map((label) => (
                     <PressableFeedback
                         key={label}
                         className="flex-row items-center gap-1.5 px-2 py-1 bg-black/10 rounded-full border border-white/20"
-                        onPress={() =>
-                            label.startsWith("Difficulty:")
-                                    ? setDifficultyFilter(undefined)
-                                    : setCompletionStatusFilter(undefined)
-                        }
+                        onPress={() => {
+                            if (label.startsWith("Subject:")) {
+                                onSubjectClear();
+                            } else if (label.startsWith("Difficulty:")) {
+                                setDifficultyFilter(undefined);
+                            } else {
+                                setCompletionStatusFilter(undefined);
+                            }
+                        }}
                     >
                         <MaterialCommunityIcons
                             name="close"
