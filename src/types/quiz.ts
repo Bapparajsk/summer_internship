@@ -9,6 +9,10 @@ export type QuizSubject = {
     color?: string | null
 }
 
+export type QuizSubjectsResponse = {
+    data: QuizSubject[];
+};
+
 export type QuizListItem = {
     id: string;
     title: string;

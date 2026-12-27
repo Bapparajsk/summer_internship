@@ -40,4 +40,8 @@ export const queryKeys = {
     subjectProgress: {
         all: ["subject-progress"] as const,
     },
+
+    subjects: {
+        all: ["subjects"] as const,
+    },
 };
