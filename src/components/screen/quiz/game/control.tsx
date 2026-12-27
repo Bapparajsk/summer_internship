@@ -1,5 +1,5 @@
 import { setCurrentQuestionIndex } from '@/store/quiz';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { QuizFooter } from './footer';
 import { QuizGameHeader } from './header';
@@ -9,6 +9,7 @@ import { Dialog } from 'heroui-native';
 import { Button } from '@/components/ui/button';
 import { useGameControl } from '@/hooks/use-game-control';
 import { usePreventRemove } from 'expo-router/react-navigation';
+import { QuizLoading } from '@/components/ui/loading';
 
 export const GameControl = () => {
     const {
@@ -63,7 +64,7 @@ export const GameControl = () => {
     if (!startedQuiz || !difficulty) {
         return (
             <View className="h-full w-full items-center justify-center">
-                <ActivityIndicator size="large" color="#0000ff" />
+                <QuizLoading />
             </View>
         );
     }

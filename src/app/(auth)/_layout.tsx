@@ -1,7 +1,8 @@
 import { useAuth } from "@clerk/expo";
 import { Stack, Redirect } from "expo-router";
 import type { JSX } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
+import { AuthLoading } from "@/components/ui/loading";
 
 export default function RootLayout(): JSX.Element {
 
@@ -10,7 +11,7 @@ export default function RootLayout(): JSX.Element {
     if (!isLoaded) {
         return (
             <View className="flex-1 items-center justify-center">
-                <ActivityIndicator size="large" />
+                <AuthLoading />
             </View>
         )
     }

@@ -30,7 +30,7 @@ export const QuickQuizCard = ({
         progress.value = withTiming(score, {
             duration: 1000,
         });
-    }, []);
+    }, [score]);
 
     const scoreProps = useAnimatedProps(() => ({
         strokeDashoffset: 100 - progress.value,

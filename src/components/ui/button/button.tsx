@@ -9,7 +9,7 @@ import * as Haptics from "expo-haptics";
 import { themeColors } from "./color";
 import { ButtonProps } from "./type";
 import { sizeConfig } from "./config";
-import { LoadingDots } from "../loading";
+import { ButtonLoading } from "../loading";
 
 export function Button({
     title,
@@ -118,11 +118,7 @@ export function Button({
                     ]}
                 >
                     {isLoading ? (
-                        <LoadingDots 
-                            size={8}
-                            className="mt-0"
-                            color="#103e4a"
-                        />
+                        <ButtonLoading color={colors.text} />
                     ) : (
                         <>
                             {leftIcon && (

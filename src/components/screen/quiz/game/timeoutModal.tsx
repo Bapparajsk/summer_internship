@@ -1,7 +1,7 @@
 
 import { MaterialIcons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
-import { LoadingDots } from '../../../ui/loading';
+import { QuizLoading } from '../../../ui/loading';
 
 // import { useRouter } from 'expo-router';
 // import { useEffect } from 'react';
@@ -73,7 +73,7 @@ export const QuizTimeoutModal = ({
 
             {/* Loading */}
 
-            <LoadingDots />
+            <QuizLoading />
         </View>
     );
 };

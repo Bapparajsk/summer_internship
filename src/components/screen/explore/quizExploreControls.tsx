@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Tabs } from "heroui-native/tabs";
+import { ExploreLoading } from "@/components/ui/loading";
 
 import { useSubjects } from "@/hooks/queries/use-subjects";
 
@@ -34,7 +35,7 @@ function FilterCarousel({ subjectId, onSubjectChange }: FilterCarouselProps) {
     if (isLoading) {
         return (
             <View className="h-10 items-center justify-center rounded-lg border border-border bg-white/4">
-                <ActivityIndicator size="small" />
+                <ExploreLoading compact />
             </View>
         );
     }

@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
     View,
     Text,
-    ActivityIndicator,
 } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +15,7 @@ import {
 import { AuthInput } from "@/components/auth/input";
 
 import { PasswordStrongIndicator } from "./passwordStrongIndicator";
+import { PasswordLoading } from "@/components/ui/loading";
 
 
 function getPasswordStrength(password: string) {
@@ -72,7 +72,7 @@ export function ChangePasswordForm({
         try {
             await onSubmitPassword(values);
             reset();
-        } catch (error) {
+        } catch {
             // Map server errors to the appropriate field.
             setError("currentPassword", {
                 type: "server",
@@ -158,7 +158,7 @@ export function ChangePasswordForm({
                 variant="outline"
             >
                 {isSubmitting || submitting ? (
-                    <ActivityIndicator color="#0D1117" />
+                    <PasswordLoading />
                 ) : (
                     <Text className="font-poppins-semibold text-[13px] text-background">
                         Update Password

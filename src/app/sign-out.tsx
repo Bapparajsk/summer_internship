@@ -1,21 +1,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import Animated, {
     Easing,
-    interpolate,
     useAnimatedStyle,
     useSharedValue,
     withRepeat,
     withSequence,
     withTiming,
-    withDelay,
 } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { useLogout } from "@/hooks/auth/useLogout";
 import { Redirect, useRouter } from "expo-router";
 import { useAuth } from "@clerk/expo";
+import { LogoutLoading } from "@/components/ui/loading";
 
 const COLORS = {
     background: "#10141A",
@@ -27,79 +26,6 @@ const COLORS = {
     muted: "#879397",
     icon: "#94A3B8",
 };
-
-function LoadingDots() {
-    const dot1 = useSharedValue(0);
-    const dot2 = useSharedValue(0);
-    const dot3 = useSharedValue(0);
-
-    useEffect(() => {
-        const animate = (value: typeof dot1, delay: number) => {
-            value.value = withDelay(
-                delay,
-                withRepeat(
-                    withSequence(
-                        withTiming(1, {
-                            duration: 560,
-                            easing: Easing.inOut(Easing.ease),
-                        }),
-                        withTiming(0, {
-                            duration: 840,
-                            easing: Easing.inOut(Easing.ease),
-                        })
-                    ),
-                    -1,
-                    false
-                )
-            );
-        };
-
-        animate(dot1, 0);
-        animate(dot2, 200);
-        animate(dot3, 400);
-    }, [dot1, dot2, dot3]);
-
-    const firstStyle = useAnimatedStyle(() => ({
-        opacity: interpolate(dot1.value, [0, 1], [0.25, 1]),
-        transform: [
-            {
-                scale: interpolate(dot1.value, [0, 1], [0.85, 1.15]),
-            },
-        ],
-    }));
-
-    const secondStyle = useAnimatedStyle(() => ({
-        opacity: interpolate(dot2.value, [0, 1], [0.25, 1]),
-        transform: [
-            {
-                scale: interpolate(dot2.value, [0, 1], [0.85, 1.15]),
-            },
-        ],
-    }));
-
-    const thirdStyle = useAnimatedStyle(() => ({
-        opacity: interpolate(dot3.value, [0, 1], [0.25, 1]),
-        transform: [
-            {
-                scale: interpolate(dot3.value, [0, 1], [0.85, 1.15]),
-            },
-        ],
-    }));
-
-    return (
-        <View className="flex-row items-center justify-center gap-2 mt-4">
-            {[firstStyle, secondStyle, thirdStyle].map((style, index) => (
-                <Animated.View
-                    key={index}
-                    style={[
-                        styles.dot,
-                        style,
-                    ]}
-                />
-            ))}
-        </View>
-    );
-}
 
 type LogoutStatus = "loading" | "success" | "error";
 
@@ -147,7 +73,7 @@ export default function SignOutScreen() {
         try {
             await logout();
             setStatus("success");
-        } catch (error) {
+        } catch {
             logoutStarted.current = false;
             setStatus("error");
         }
@@ -176,7 +102,7 @@ export default function SignOutScreen() {
     if (!isLoaded) {
         return (
             <View className="flex-1 items-center justify-center">
-                <ActivityIndicator size="large" />
+                <LogoutLoading />
             </View>
         )
     }
@@ -234,7 +160,7 @@ export default function SignOutScreen() {
                 </View>
 
                 {/* Loading */}
-                <LoadingDots />
+                <LogoutLoading />
             </View>
 
             {/* Footer */}
@@ -278,11 +204,5 @@ const styles = StyleSheet.create({
         right: -12,
         top: 4,
         backgroundColor: COLORS.surface,
-    },
-    dot: {
-        width: 6,
-        height: 6,
-        borderRadius: 3,
-        backgroundColor: COLORS.primary,
     },
 });

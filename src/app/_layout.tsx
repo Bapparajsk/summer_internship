@@ -57,7 +57,6 @@ export default function RootLayout(): JSX.Element | null {
           <KeyboardProvider>
             <StatusBar
               backgroundColor="#000000"
-              networkActivityIndicatorVisible
               animated
               barStyle="light-content"
             />

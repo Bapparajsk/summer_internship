@@ -1,5 +1,5 @@
 import { Fragment, useRef } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { BottomSheet, Button, Card, Chip, Skeleton, type BottomSheetRef } from "heroui-native";
 import { MaterialIcons } from "@expo/vector-icons";
 
@@ -7,6 +7,7 @@ import { useQuizHistory } from "@/hooks/queries/use-quiz-history";
 import type { QuizHistoryItem } from "@/types/quiz";
 import { SectionHeader } from "../../header/sectionHeader";
 import { FontAwesome6, Octicons } from "../../lib/icon";
+import { ProfileLoading } from "@/components/ui/loading";
 
 const difficultyColor: Record<NonNullable<QuizHistoryItem["difficulty"]>, string> = {
     EASY: "#22C55E",
@@ -323,7 +324,7 @@ export function QuizHistorySection() {
                     
                     {isLoading ? (
                         <View className="flex-1 items-center justify-center">
-                            <ActivityIndicator />
+                            <ProfileLoading />
                         </View>
                     ) : isError ? (
                         <View className="flex-1 items-center justify-center px-4">
@@ -367,7 +368,7 @@ export function QuizHistorySection() {
 
                         {isFetchingNextPage ? (
                             <View className="py-4">
-                                <ActivityIndicator />
+                                <ProfileLoading />
                             </View>
                         ) : null}
                         <View className="h-6" />
