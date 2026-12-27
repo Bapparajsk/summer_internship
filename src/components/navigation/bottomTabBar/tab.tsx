@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Image, Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs';
 import { NavigationRoute, ParamListBase } from 'expo-router/react-navigation';
 import If from '@/components/lib/if';
@@ -13,8 +13,6 @@ export type TabProps =
         route: NavigationRoute<ParamListBase, string>;
         index: number;
     };
-
-const isProfileTab = (label: string) => label.toLowerCase() === 'profile';
 
 const ICON_SIZE = 18;
 
@@ -60,35 +58,21 @@ export default function Tab({
             activeOpacity={0.8}
             className={'w-16 h-12 rounded-full items-center justify-center overflow-hidden border border-transparent'}
         >
-            <If condition={isProfileTab(label.toString())}>
+            <If condition={isFocused}>
                 <If.Then>
-                    <Image
-                        style={{
-                            width: ICON_SIZE,
-                            height: ICON_SIZE,
-                            borderRadius: 9999,
-                        }}
-                        source={{ uri: "https://img.freepik.com/premium-photo/avatar-profile-picture-white-background_880763-10255.jpg?w=1480" }}
+                    <active.Icon
+                        name={active.name}
+                        size={ICON_SIZE}
+                        color={"rgba(255, 255, 255, 0.95)"}
                     />
                 </If.Then>
-                <If.Else>
-                    <If condition={isFocused}>
-                        <If.Then>
-                            <active.Icon
-                                name={active.name}
-                                size={ICON_SIZE}
-                                color={"rgba(255, 255, 255, 0.95)"}
-                            />
-                        </If.Then>
 
-                        <If.Else>
-                            <inactive.Icon
-                                name={inactive.name}
-                                size={ICON_SIZE}
-                                color={"rgba(255, 255, 255, 0.30)"}
-                            />
-                        </If.Else>
-                    </If>
+                <If.Else>
+                    <inactive.Icon
+                        name={inactive.name}
+                        size={ICON_SIZE}
+                        color={"rgba(255, 255, 255, 0.30)"}
+                    />
                 </If.Else>
             </If>
             <Text

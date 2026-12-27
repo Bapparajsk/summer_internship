@@ -53,6 +53,17 @@ export const iconMap: Record<string, RecordValueType> = {
             Icon: Entypo,
             name: "bar-graph"
         }
+    },
+
+    profile : {
+        active: {
+            Icon: FontAwesome5,
+            name: "user-alt"
+        },
+        inactive: {
+            Icon: FontAwesome5,
+            name: "user"
+        }
     }
 };
 
