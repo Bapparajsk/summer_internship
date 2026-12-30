@@ -12,7 +12,7 @@ type FilterCarouselProps = {
 
 function FilterCarousel({ subjectId, onSubjectChange }: FilterCarouselProps) {
     const { data, isLoading, isError, error, refetch } = useSubjects();
-    const subjects = useMemo(() => data?.data ?? [], [data?.data]);
+    const subjects = useMemo(() => data?.data.sort((a, b) => a.name.localeCompare(b.name)) ?? [], [data?.data]);
     const filters = useMemo(() => [
         { id: "all", label: "All" },
         ...subjects.map((subject) => ({

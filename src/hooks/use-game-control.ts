@@ -339,7 +339,7 @@ export const useGameControl = () => {
 
     const quizQuestions = useMemo(() => {
         if (!startedQuiz) return undefined;
-        return startedQuiz.randomize
+        return startedQuiz.randomize_quiz
             ? shuffleArray(startedQuiz.questions)
             : startedQuiz.questions;
     }, [startedQuiz]);

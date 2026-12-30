@@ -8,6 +8,8 @@ type QuizOptionsSectionProps =  {
     questionIndex: number;
     quiz: QuizQuestion
     gameId: string
+    randomizeOptions: boolean;
+    showCorrectAnswers: boolean;
     onSubmitAnswer: (
         questionIndex: number,
         questionId: string,
@@ -20,6 +22,8 @@ const QuizOptionsSection = ({
     questionIndex,
     quiz,
     gameId,
+    randomizeOptions,
+    showCorrectAnswers,
     onSubmitAnswer,
 }: QuizOptionsSectionProps) => {
     return (
@@ -34,6 +38,8 @@ const QuizOptionsSection = ({
                 gameId={gameId}
                 questionIndex={questionIndex}
                 quiz={quiz}
+                randomizeOptions={randomizeOptions}
+                showCorrectAnswers={showCorrectAnswers}
                 onSubmitAnswer={onSubmitAnswer}
             />
         </View>

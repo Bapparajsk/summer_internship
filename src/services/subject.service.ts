@@ -3,5 +3,5 @@ import type { QuizSubjectsResponse } from "@/types/quiz";
 
 export const subjectService = {
     getSubjects: (token: string) =>
-        apiRequest<QuizSubjectsResponse>("/me/subjects", { token }),
+        apiRequest<QuizSubjectsResponse>("/quizzes/subjects", { token }),
 };

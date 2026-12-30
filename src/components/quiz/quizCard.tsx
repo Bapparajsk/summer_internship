@@ -21,7 +21,8 @@ export function QuizCard({
     description,
     difficulty,
     subject,
-    randomize,
+    randomize_quiz,
+    randomize_quiz_question,
     point,
     show_correct_answers,
     isCompleted,
@@ -118,7 +119,17 @@ export function QuizCard({
                         className="bg-surface-container-high"
                     >
                         <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
-                            {randomize ? "Randomized" : "Fixed order"}
+                            {randomize_quiz ? "Questions shuffled" : "Fixed questions"}
+                        </Chip.Label>
+                    </Chip>
+
+                    <Chip
+                        size="sm"
+                        variant="soft"
+                        className="bg-surface-container-high"
+                    >
+                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
+                            {randomize_quiz_question ? "Options shuffled" : "Fixed options"}
                         </Chip.Label>
                     </Chip>
 

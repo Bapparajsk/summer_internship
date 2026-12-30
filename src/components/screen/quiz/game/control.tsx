@@ -124,6 +124,8 @@ export const GameControl = () => {
                                 questionIndex={index}
                                 quiz={question}
                                 gameId={`quiz-${startedQuiz.id}-${index}`}
+                                randomizeOptions={startedQuiz.randomize_quiz_question}
+                                showCorrectAnswers={startedQuiz.show_correct_answers}
                                 onSubmitAnswer={submitOptionAnswer}
                             />
                         )}

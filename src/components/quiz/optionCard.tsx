@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native';
-import { memo, ReactNode, useCallback, useEffect, useState } from 'react';
+import { memo, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 
 import {
@@ -17,6 +17,8 @@ export type OptionCardProps = {
     gameId: string;
     questionIndex: number;
     quiz: QuizQuestion;
+    randomizeOptions: boolean;
+    showCorrectAnswers: boolean;
     onSubmitAnswer: (
         questionIndex: number,
         questionId: string,
@@ -52,6 +54,8 @@ export const OptionCard = memo(({
     gameId,
     questionIndex,
     quiz,
+    randomizeOptions,
+    showCorrectAnswers,
     onSubmitAnswer,
 }: OptionCardProps) => {
 
@@ -108,7 +112,10 @@ export const OptionCard = memo(({
         );
     }, [handleFiftyFiftyEvent, gameId]);
 
-    const quizOptions = !quiz.randomize ? quiz.options : shuffleArray(quiz.options);
+    const quizOptions = useMemo(
+        () => randomizeOptions ? shuffleArray(quiz.options) : quiz.options,
+        [quiz.id, quiz.options, randomizeOptions]
+    );
 
     return (
         <ScrollOptionCard>
@@ -118,7 +125,7 @@ export const OptionCard = memo(({
 
                 if (selectedOptionIds.includes(option.id)) {
                     optionStatus = status === 'correct' || status === 'incorrect'
-                        ? status
+                        ? (showCorrectAnswers ? status : 'selected')
                         : 'selected';
                 }
                 

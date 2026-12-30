@@ -23,7 +23,8 @@ export type QuizListItem = {
     duration: number;
     status: QuizStatus;
     subject: QuizSubject;
-    randomize: boolean;
+    randomize_quiz: boolean;
+    randomize_quiz_question: boolean;
     point: number;
     show_correct_answers: boolean;
     isCompleted: boolean;

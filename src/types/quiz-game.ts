@@ -10,8 +10,6 @@ export type QuizQuestion = {
   id: string;
   question: string;
   type: "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
-  points: number;
-  randomize: boolean;
   order: number;
   options: QuizOption[];
 };
@@ -25,7 +23,8 @@ export type StartedQuiz = {
   icon: string;
   duration: number;
   subject: QuizSubject;
-  randomize: boolean;
+  randomize_quiz: boolean;
+  randomize_quiz_question: boolean;
   show_correct_answers: boolean;
   questions: QuizQuestion[];
 };
