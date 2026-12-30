@@ -5,7 +5,7 @@ import { QuizFooter } from './footer';
 import { QuizGameHeader } from './header';
 import QuizOptionsSectionMemo from './optionsSection';
 import { QuizTimeoutModal } from './timeoutModal';
-import { Dialog } from 'heroui-native';
+import { Dialog } from 'heroui-native/dialog';
 import { Button } from '@/components/ui/button';
 import { useGameControl } from '@/hooks/use-game-control';
 import { usePreventRemove } from 'expo-router/react-navigation';

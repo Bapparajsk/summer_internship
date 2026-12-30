@@ -36,6 +36,9 @@ export function useFinishQuiz() {
                 queryClient.invalidateQueries({
                     queryKey: queryKeys.user.quizHistory(),
                 }),
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.user.me(),
+                }),
             ]);
         },
     });

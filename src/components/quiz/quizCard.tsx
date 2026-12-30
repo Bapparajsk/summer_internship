@@ -98,8 +98,13 @@ export function QuizCard({
                         variant="soft"
                         className={isCompleted ? "bg-surface-container-high" : "bg-primary/10"}
                     >
-                        <Chip.Label className={cn("text-[10px] font-poppins-semibold leading-normal", isCompleted ? "text-text-secondary line-through" : "text-primary")}>
-                            Max {point} pts
+                        <MaterialIcons
+                            name="emoji-events"
+                            size={12}
+                            color={isCompleted ? "#A1A1AA" : "#5CC6E2"}
+                        />
+                        <Chip.Label className={cn("ml-1 text-[10px] font-poppins-semibold leading-normal", isCompleted ? "text-text-secondary line-through" : "text-primary")}>
+                            {point} points
                         </Chip.Label>
                     </Chip>
 
@@ -108,7 +113,12 @@ export function QuizCard({
                         variant="soft"
                         className="bg-primary/10"
                     >
-                        <Chip.Label className="text-[10px] font-poppins-semibold leading-normal text-primary">
+                        <MaterialIcons
+                            name="category"
+                            size={12}
+                            color="#5CC6E2"
+                        />
+                        <Chip.Label className="ml-1 text-[10px] font-poppins-semibold leading-normal text-primary">
                             {subject.name}
                         </Chip.Label>
                     </Chip>
@@ -118,8 +128,13 @@ export function QuizCard({
                         variant="soft"
                         className="bg-surface-container-high"
                     >
-                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
-                            {randomize_quiz ? "Questions shuffled" : "Fixed questions"}
+                        <MaterialIcons
+                            name={randomize_quiz ? "shuffle" : "format-list-numbered"}
+                            size={12}
+                            color="#A1A1AA"
+                        />
+                        <Chip.Label className="ml-1 text-[10px] font-poppins-medium leading-normal text-text-secondary">
+                            Questions: {randomize_quiz ? "Shuffled" : "Fixed"}
                         </Chip.Label>
                     </Chip>
 
@@ -128,8 +143,13 @@ export function QuizCard({
                         variant="soft"
                         className="bg-surface-container-high"
                     >
-                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
-                            {randomize_quiz_question ? "Options shuffled" : "Fixed options"}
+                        <MaterialIcons
+                            name="format-list-bulleted"
+                            size={12}
+                            color="#A1A1AA"
+                        />
+                        <Chip.Label className="ml-1 text-[10px] font-poppins-medium leading-normal text-text-secondary">
+                            Options: {randomize_quiz_question ? "Shuffled" : "Fixed"}
                         </Chip.Label>
                     </Chip>
 
@@ -138,8 +158,13 @@ export function QuizCard({
                         variant="soft"
                         className="bg-surface-container-high"
                     >
-                        <Chip.Label className="text-[10px] font-poppins-medium leading-normal text-text-secondary">
-                            {show_correct_answers ? "Answers shown" : "Answers hidden"}
+                        <MaterialIcons
+                            name={show_correct_answers ? "visibility" : "visibility-off"}
+                            size={12}
+                            color="#A1A1AA"
+                        />
+                        <Chip.Label className="ml-1 text-[10px] font-poppins-medium leading-normal text-text-secondary">
+                            Answers: {show_correct_answers ? "Shown" : "Hidden"}
                         </Chip.Label>
                     </Chip>
                 </View>

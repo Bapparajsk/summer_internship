@@ -14,6 +14,11 @@ export const difficultyColors = {
         bg: "#421F25",
         border: "#963D4B",
     },
+    expert: {
+        text: "#C084FC",
+        bg: "#2E1F47",
+        border: "#7E4DAA",
+    },
 } as const;
 
 export type DifficultyColorsType = keyof typeof difficultyColors;

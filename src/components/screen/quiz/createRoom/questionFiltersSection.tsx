@@ -2,13 +2,14 @@ import { View, Text } from 'react-native';
 import { PressableFeedback, Tabs } from 'heroui-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 
-export type Difficulty = 'Any' | 'Easy' | 'Medium' | 'Hard';
+export type Difficulty = 'Any' | 'Easy' | 'Medium' | 'Hard' | 'Expert';
 
 const DIFFICULTIES: Difficulty[] = [
     'Any',
     'Easy',
     'Medium',
     'Hard',
+    'Expert',
 ];
 
 const QUESTION_COUNTS = [5, 10, 15, 20, 30];
@@ -50,7 +51,7 @@ export const QuestionFiltersSection = ({
                     <Tabs.List className='gap-0'>
                         <Tabs.Indicator />
                         {DIFFICULTIES.map((item) => (
-                            <Tabs.Trigger value={item} key={item} className='w-1/4'>
+                            <Tabs.Trigger value={item} key={item} className='w-1/5'>
                                 <Tabs.Label>
                                     <Text className='text-xs font-poppins-medium'>
                                         {item}

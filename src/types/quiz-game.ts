@@ -19,7 +19,7 @@ export type StartedQuiz = {
   title: string;
   chapter: string;
   description: string;
-  difficulty: "EASY" | "MEDIUM" | "HARD";
+  difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
   icon: string;
   duration: number;
   subject: QuizSubject;

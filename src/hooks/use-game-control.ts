@@ -33,6 +33,7 @@ const DIFFICULTIES = {
     EASY: 'easy',
     MEDIUM: 'medium',
     HARD: 'hard',
+    EXPERT: 'expert',
 } as const;
 
 export const useGameControl = () => {
