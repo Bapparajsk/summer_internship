@@ -20,7 +20,6 @@ export type StartedQuiz = {
   chapter: string;
   description: string;
   difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
-  icon: string;
   duration: number;
   subject: QuizSubject;
   randomize_quiz: boolean;

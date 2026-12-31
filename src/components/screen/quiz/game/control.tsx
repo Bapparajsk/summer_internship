@@ -83,7 +83,7 @@ export const GameControl = () => {
         <View className="h-full w-full px-4 pb-4">
             <QuizGameHeader
                 topic={startedQuiz.chapter}
-                icon={startedQuiz.icon}
+                icon={startedQuiz.subject.icon}
                 difficulty={difficulty}
                 subject={startedQuiz.subject}
             />

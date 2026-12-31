@@ -22,10 +22,10 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 import { cn } from 'heroui-native';
-import { getCommonIcon } from '@/components/lib/icon';
 import { QuizPowerUps } from '@/components/quiz';
 import { difficultyColors, DifficultyColorsType } from '@/utils/quiz/difficulty.config';
 import { QuizSubject } from '@/types/quiz';
+import { getQuizIcon } from '@/components/lib/icon/quiz';
 
 const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -154,9 +154,9 @@ const QuizTimer = () => {
 
 type QuizGameHeaderProps = {
     topic: string;
-    icon: string
-    difficulty: DifficultyColorsType
-    subject: QuizSubject
+    icon?: string | null;
+    difficulty: DifficultyColorsType;
+    subject: QuizSubject;
 };
 
 
@@ -169,7 +169,7 @@ export const QuizGameHeader = ({ topic, icon, difficulty, subject }: QuizGameHea
         }))
     );
 
-    const { Icon, name } = getCommonIcon(icon);
+    const { Icon, name } = getQuizIcon(icon ?? "exclamation");
     const config = difficultyColors[difficulty];
 
     return (

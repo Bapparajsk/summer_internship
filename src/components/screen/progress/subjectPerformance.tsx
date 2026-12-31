@@ -1,8 +1,8 @@
 import { Pressable, Text, View } from "react-native";
 import { SegmentedProgress } from "@/components/ui/progressBar";
-import { getCommonIcon } from "@/components/lib/icon";
 import { useSubjectProgress } from "@/hooks/queries/use-subject-progress";
 import type { SubjectProgress } from "@/types/subject-progress";
+import { getQuizIcon } from "@/components/lib/icon/quiz";
 
 function getPerformanceColor(score: number) {
     if (score <= 40) {
@@ -36,12 +36,8 @@ function getPerformanceSoftColor(score: number) {
     return "rgba(123, 226, 255, 0.14)";
 }
 
-function SubjectRow({
-    subject,
-}: {
-    subject: SubjectProgress;
-}) {
-    const { Icon, name: iconName } = getCommonIcon(subject.icon ?? "exclamation");
+function SubjectRow({ subject }: { subject: SubjectProgress }) {
+    const { Icon, name: iconName } = getQuizIcon(subject.icon ?? "exclamation");
 
     const color = subject.color ?? getPerformanceColor(subject.progress);
     const softColor = getPerformanceSoftColor(subject.progress);
