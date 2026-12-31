@@ -1,11 +1,13 @@
 import { Text, View } from "react-native";
-import { Card, Skeleton } from "heroui-native";
+import { Skeleton } from "heroui-native/skeleton";
+import { Card } from "heroui-native/card";
 import { useQuizzes } from "@/hooks/queries/use-quizzes";
 import { FlashList } from "@shopify/flash-list";
 import { QuizCard } from "@/components/quiz";
 import { useRouter } from "expo-router";
 import type { GetQuizzesParams } from "@/services/quiz.service";
 import { ExploreLoading } from "@/components/ui/loading";
+import { Feather } from "@expo/vector-icons";
 
 export const QuizList = (filters: Omit<GetQuizzesParams, "limit" | "cursor"> = {}) => {
     const {
@@ -76,6 +78,21 @@ export const QuizList = (filters: Omit<GetQuizzesParams, "limit" | "cursor"> = {
                 }
             }}
             onEndReachedThreshold={0.5}
+            ListEmptyComponent={
+                <View className="min-h-55 items-center justify-center rounded-[24px] border border-border bg-white/4 px-6">
+                    <Feather
+                        name="search"
+                        size={28}
+                        color="#718096"
+                    />
+                    <Text className="mt-3 font-poppins-semibold text-sm text-text-primary">
+                        No quizzes found
+                    </Text>
+                    <Text className="mt-1 text-center font-poppins-medium text-xs text-text-tertiary">
+                        Try changing your filters or check back later.
+                    </Text>
+                </View>
+            }
             ListFooterComponent={
                 isFetchingNextPage ? (
                     <View className="items-center py-4">

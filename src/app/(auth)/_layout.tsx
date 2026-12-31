@@ -4,10 +4,12 @@ import type { JSX } from "react";
 import { View } from "react-native";
 import { AuthLoading } from "@/components/ui/loading";
 
+
+
 export default function RootLayout(): JSX.Element {
 
     const { isLoaded, isSignedIn } = useAuth();
-
+    
     if (!isLoaded) {
         return (
             <View className="flex-1 items-center justify-center">
@@ -16,7 +18,7 @@ export default function RootLayout(): JSX.Element {
         )
     }
 
-    if(isSignedIn) {
+    if (isSignedIn) {
         return <Redirect href="/(tab)" />
     }
 

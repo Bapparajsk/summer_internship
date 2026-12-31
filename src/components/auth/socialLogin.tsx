@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { View, Platform } from "react-native";
 import { useSSO } from "@clerk/expo";
 import { useRouter } from "expo-router";
 import { useToast } from "heroui-native/toast";
@@ -36,6 +36,9 @@ const providerConfig: Record<
         label: "Continue with Apple",
     },
 };
+
+const visibleProviders: SocialProvider[] =
+    Platform.OS === "ios" ? ["google", "facebook", "apple"] : ["google", "facebook"];
 
 export const SocialLogin = () => {
     const { startSSOFlow } = useSSO();
@@ -119,11 +122,9 @@ export const SocialLogin = () => {
 
     return (
         <View className="flex-row items-center justify-center gap-4">
-            {(Object.keys(providerConfig) as SocialProvider[]).map(
-                (provider) => {
-                    const config = providerConfig[provider];
-                    const isLoading =
-                        loadingProvider === provider;
+            {visibleProviders.map((provider) => {
+                const config = providerConfig[provider];
+                const isLoading = loadingProvider === provider;
 
                     return (
                         <Button
