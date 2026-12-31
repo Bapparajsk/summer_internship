@@ -62,7 +62,7 @@ export default function RootLayout(): JSX.Element | null {
             />
 
             <HeroUINativeProvider config={heroUiConfig}>
-              <ToastProvider maxVisibleToasts={4} defaultProps={{ placement: "bottom" }} >
+              <ToastProvider maxVisibleToasts={4} defaultProps={{ placement: "top" }} >
                 <ThemeProvider value={DarkTheme}>
                   <FontProvider>
                     <Stack

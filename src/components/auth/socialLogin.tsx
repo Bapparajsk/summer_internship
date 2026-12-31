@@ -3,6 +3,7 @@ import { View, Platform } from "react-native";
 import { useSSO } from "@clerk/expo";
 import { useRouter } from "expo-router";
 import { useToast } from "heroui-native/toast";
+import * as AuthSession from "expo-auth-session";
 
 import { getAuthError } from "@/utils/auth/clerk-error";
 
@@ -40,6 +41,11 @@ const providerConfig: Record<
 const visibleProviders: SocialProvider[] =
     Platform.OS === "ios" ? ["google", "facebook", "apple"] : ["google", "facebook"];
 
+const redirectUrl = AuthSession.makeRedirectUri({
+    scheme: "heroui-native-app",
+    path: "sso-callback",
+});
+
 export const SocialLogin = () => {
     const { startSSOFlow } = useSSO();
     const router = useRouter();
@@ -73,7 +79,7 @@ export const SocialLogin = () => {
         try {
             const timezone = getTimezone();
 
-            flowResult = await startSSOFlow({ strategy, unsafeMetadata: { timezone } });
+            flowResult = await startSSOFlow({ strategy, unsafeMetadata: { timezone }, redirectUrl });
         } catch (error) {
             const authError = getAuthError(error);
 
