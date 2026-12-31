@@ -19,7 +19,6 @@ export type QuizListItem = {
     chapter: string;
     description: string;
     difficulty: QuizDifficulty;
-    icon: string;
     duration: number;
     status: QuizStatus;
     subject: QuizSubject;

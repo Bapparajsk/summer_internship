@@ -41,7 +41,6 @@ export const userService = {
           description: item.description ?? quiz.description,
           difficulty: item.difficulty ?? quiz.difficulty,
           quizPoint: quiz.point ?? 0,
-          icon: item.icon ?? quiz.icon,
           duration: item.duration ?? quiz.duration,
           subject: item.subject ?? quiz.subject,
           status: item.status ?? "COMPLETED",

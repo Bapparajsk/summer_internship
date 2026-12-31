@@ -2,7 +2,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { Chip, cn, PressableFeedback } from "heroui-native";
 import { Text, View } from "react-native";
 import { QuizListItem } from "@/types/quiz";
-import { getCommonIcon } from "../lib/icon";
+import { getQuizIcon } from "../lib/icon/quiz";
 
 export type QuizCardProps = QuizListItem & {
     onPress?: () => void;
@@ -26,12 +26,11 @@ export function QuizCard({
     point,
     show_correct_answers,
     isCompleted,
-    icon,
     duration,
     _count,
     onPress,
 }: QuizCardProps) {
-    const { Icon, name: iconName } = getCommonIcon(icon);
+    const { Icon, name: iconName } = getQuizIcon(subject.icon ?? "default");
     const questionCount = _count.questions;
 
     return (
