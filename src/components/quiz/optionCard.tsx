@@ -32,19 +32,19 @@ const ScrollOptionCard = memo(({ children }: { children: ReactNode }) => {
     const [containerHeight, setContainerHeight] = useState(0);
 
     return (
-        <ScrollView
-            className={`flex-1 ${isScrollable ? 'pr-2' : ''}`}
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={isScrollable}
-            onLayout={(e) =>
-                setContainerHeight(e.nativeEvent.layout.height)
-            }
-            onContentSizeChange={(_, contentHeight) =>
-                setIsScrollable(contentHeight > containerHeight)
-            }
-        >
-            {children}
-        </ScrollView>
+            <ScrollView
+                className={`flex-1 ${isScrollable ? 'pr-2' : ''}`}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={isScrollable}
+                onLayout={(e) =>
+                    setContainerHeight(e.nativeEvent.layout.height)
+                }
+                onContentSizeChange={(_, contentHeight) =>
+                    setIsScrollable(contentHeight > containerHeight)
+                }
+            >
+                {children}
+            </ScrollView>
     );
 });
 
@@ -120,7 +120,7 @@ export const OptionCard = memo(({
     return (
         <ScrollOptionCard>
             {quizOptions.map((option, optionIndex) => {
-                
+
                 let optionStatus: QuizStatus = 'unanswered';
 
                 if (selectedOptionIds.includes(option.id)) {
@@ -128,7 +128,7 @@ export const OptionCard = memo(({
                         ? (showCorrectAnswers ? status : 'selected')
                         : 'selected';
                 }
-                
+
                 return (
                     <QuizOption
                         key={option.id}

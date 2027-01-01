@@ -10,6 +10,7 @@ export type QuizQuestion = {
   id: string;
   question: string;
   type: "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
+  explanation?: string | null;
   order: number;
   options: QuizOption[];
 };

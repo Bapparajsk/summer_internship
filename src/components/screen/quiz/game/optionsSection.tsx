@@ -29,7 +29,9 @@ const QuizOptionsSection = ({
     return (
         <View style={{ flex: 1, marginTop: 12 }}>
 
-            <QuizQuestionCard>
+            <QuizQuestionCard
+                questionNumber={questionIndex + 1}
+            >
                 {quiz.question}
             </QuizQuestionCard>
 

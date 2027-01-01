@@ -2,8 +2,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { View, Text } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { SegmentedProgress } from '@/components/ui/progressBar';
-
 import { useEffect } from 'react';
+
 import {
     stop,
     tick,
@@ -182,7 +182,6 @@ export const QuizGameHeader = ({ topic, icon, difficulty, subject }: QuizGameHea
                         Question
                     </Text>
                     <View className='flex-row items-center gap-x-1'>
-                        <Icon name={name} color={"#ffffff"} size={12} />
                         <Text
                             numberOfLines={2}
                             ellipsizeMode="tail"
@@ -213,8 +212,8 @@ export const QuizGameHeader = ({ topic, icon, difficulty, subject }: QuizGameHea
 
             <View className="flex-row items-start justify-between mt-2">
                 <View className='flex-row items-center gap-x-1'>
-                    <View
-                        className="rounded-full bg-emerald-500/30 px-3 py-1 border border-emerald-500">
+                    <View className="flex-row items-center gap-x-1 rounded-full bg-emerald-500/30 px-3 py-1 border border-emerald-500">
+                        <Icon name={name} color={"#00bc7d"} size={12} />
                         <Text
                             className="text-[10px] leading-normal font-poppins-semibold capitalize text-emerald-400"
                         >
