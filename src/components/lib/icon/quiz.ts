@@ -1,4 +1,4 @@
-import { AntDesign, MaterialCommunityIcons } from "./icon";
+import { AntDesign, MaterialCommunityIcons, Octicons } from "./icon";
 
 export const quizIconMap: Record<string, { Icon: any; name: string }> = {
     "data-structures": {
@@ -9,6 +9,11 @@ export const quizIconMap: Record<string, { Icon: any; name: string }> = {
     "system-design": {
         Icon: MaterialCommunityIcons,
         name: "server-network-outline"
+    },
+
+    "algorithm": {
+        Icon: Octicons,
+        name: "git-merge"
     }
 }
 

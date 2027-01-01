@@ -99,7 +99,7 @@ export function PerformanceCard({
 
                         <View className="flex-row items-baseline">
                             <Text className="font-poppins-semibold text-[34px] leading-10 text-text-primary">
-                                {score}
+                                {score.toFixed(2)}
                             </Text>
                         </View>
                     </View>

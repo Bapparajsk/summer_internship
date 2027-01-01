@@ -122,6 +122,9 @@ export function useFinishQuiz() {
                                 ...oldUser.quiz_explorer,
                                 solved: newSolved,
                                 accuracy: newAccuracy,
+                                currentXP:
+                                    oldUser.quiz_explorer.currentXP +
+                                    Math.max(0, result.score),
                             },
                         };
                     }
