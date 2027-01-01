@@ -6,8 +6,11 @@ import {
   PrivacySecuritySection, 
   SignOutButton 
 } from '@/components/screen/setting'
+import { useRouter } from 'expo-router'
 
 export default function SettingScreen() {
+  const router = useRouter()
+
   return (
     <SettingScreenWrapper 
       path='index' 
@@ -22,7 +25,7 @@ export default function SettingScreen() {
       <NotificationsSection />
       <StorageDataSection />
       <PrivacySecuritySection />
-      <SignOutButton onPress={() => {}} />
+      <SignOutButton onPress={() => router.replace('/sign-out')} />
     </SettingScreenWrapper>
   )
 }

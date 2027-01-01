@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "quiz_app",
-    "slug": "quiz_app",
+    "name": "QuizFlow",
+    "slug": "quizflow",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.quiz-app"
+      "bundleIdentifier": "com.anonymous.quizflow"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +17,7 @@
         "backgroundColor": "#ffffff"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.quiz_app",
+      "package": "com.anonymous.quizflow",
       "softwareKeyboardLayoutMode": "pan"
     },
     "plugins": [
@@ -26,8 +26,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "imageWidth": 180,
+          "resizeMode": "cover",
+          "backgroundColor": "#0D1117",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#0D1117"
+          }
         }
       ],
       "expo-status-bar",
@@ -44,7 +49,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "507e7bcf-b621-4b90-b9e4-381a31de488c"
+        "projectId": "28c9f699-771c-48b9-a379-a72974a3e2e3"
       }
     }
   }

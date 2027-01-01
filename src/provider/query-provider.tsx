@@ -1,5 +1,6 @@
-import { PropsWithChildren, useEffect } from "react";
+import { PropsWithChildren, useEffect, useRef } from "react";
 import { AppState, Platform } from "react-native";
+import { useAuth } from "@clerk/expo";
 
 import {
     QueryClientProvider,
@@ -28,6 +29,27 @@ function QueryLifecycle() {
     return null;
 }
 
+function AuthQueryLifecycle() {
+    const { isLoaded, userId } = useAuth();
+    const previousUserId = useRef<string | null | undefined>(undefined);
+
+    useEffect(() => {
+        if (!isLoaded) return;
+
+        if (
+            previousUserId.current !== undefined &&
+            previousUserId.current !== userId
+        ) {
+            void queryClient.cancelQueries();
+            queryClient.clear();
+        }
+
+        previousUserId.current = userId ?? null;
+    }, [isLoaded, userId]);
+
+    return null;
+}
+
 export function QueryProvider({
     children,
 }: PropsWithChildren) {
@@ -45,6 +67,7 @@ export function QueryProvider({
     return (
         <QueryClientProvider client={queryClient}>
             <QueryLifecycle />
+            <AuthQueryLifecycle />
             {children}
         </QueryClientProvider>
     );
