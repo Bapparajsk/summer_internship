@@ -96,3 +96,14 @@ export type UpdateUserInput = Partial<Pick<User, "avatar" | "description">> & {
 export type UpdateUserResponse = {
     updated: boolean
 }
+
+export type TopUser = {
+    clerk_user_id: string;
+    name: string;
+    avatar: ProfileEmojiName | string;
+    currentXP: number;
+};
+
+export type TopUsersResponse = {
+    users: TopUser[];
+};

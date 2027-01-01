@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
-import type { AchievementStatsResponse, UpdateUserInput, UpdateUserResponse, User } from "@/types/user";
+import type { AchievementStatsResponse, TopUsersResponse, UpdateUserInput, UpdateUserResponse, User } from "@/types/user";
 import type { QuizHistoryResponse } from "@/types/quiz";
 
 export type GetQuizHistoryParams = {
@@ -11,6 +11,9 @@ export type GetQuizHistoryParams = {
 export const userService = {
   getMe: (token: string) =>
     apiRequest<User>("/me", { token }),
+
+  getTopUsers: (token: string) =>
+    apiRequest<TopUsersResponse>("/users/top-3", { token }),
 
   getAchievementStats: (token: string) =>
     apiRequest<AchievementStatsResponse>("/me/achievement-stats", { token }),

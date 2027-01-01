@@ -2,6 +2,7 @@ export const queryKeys = {
     user: {
         all: ["user"] as const,
         me: () => [...queryKeys.user.all, "me"] as const,
+        topUsers: () => [...queryKeys.user.all, "top-3"] as const,
         achievementStats: () => [...queryKeys.user.all, "achievement-stats"] as const,
         quizHistory: () => [...queryKeys.user.all, "quiz-history"] as const,
     },
